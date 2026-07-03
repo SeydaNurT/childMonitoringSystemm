@@ -1,14 +1,81 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".ui.fragment.FirstScreenFragment">
+    android:background="#8ADCE7"
+    tools:context=".auth.view.FirstScreenFragment">
 
-    <!-- TODO: Update blank fragment layout -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:text="@string/hello_blank_fragment" />
+    <EditText
+        android:id="@+id/eMailText"
+        android:layout_width="242dp"
+        android:layout_height="53dp"
+        android:layout_marginTop="25dp"
+        android:ems="10"
+        android:hint="Enter your email!"
+        android:inputType="text"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.502"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/imageView2" />
 
-</FrameLayout>
+    <EditText
+        android:id="@+id/passwordText"
+        android:layout_width="242dp"
+        android:layout_height="53dp"
+        android:layout_marginTop="25dp"
+        android:layout_marginBottom="8dp"
+        android:ems="10"
+        android:hint="Enter your password!"
+        android:inputType="textPassword"
+        app:layout_constraintBottom_toTopOf="@+id/linearLayout"
+        app:layout_constraintEnd_toEndOf="@+id/eMailText"
+        app:layout_constraintStart_toStartOf="@+id/eMailText"
+        app:layout_constraintTop_toBottomOf="@+id/eMailText" />
+
+    <LinearLayout
+        android:id="@+id/linearLayout"
+        android:layout_width="242dp"
+        android:layout_height="52dp"
+        android:layout_marginTop="25dp"
+        android:layout_marginBottom="80dp"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.502"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/passwordText">
+
+        <Button
+            android:id="@+id/signInButton"
+            android:layout_width="118dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="5dp"
+            android:backgroundTint="@color/buttonOne"
+            android:text="Sign In" />
+
+        <Button
+            android:id="@+id/registerButton"
+            android:layout_width="118dp"
+            android:layout_height="wrap_content"
+            android:backgroundTint="@color/buttonOther"
+            android:text="Register" />
+
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/imageView2"
+        android:layout_width="341dp"
+        android:layout_height="316dp"
+        android:layout_marginTop="50dp"
+        android:layout_marginBottom="15dp"
+        android:src="@drawable/family"
+        app:layout_constraintBottom_toTopOf="@+id/eMailText"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.0" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
