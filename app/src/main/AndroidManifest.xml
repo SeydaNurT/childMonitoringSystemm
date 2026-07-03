@@ -12,17 +12,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ChildMonitoring"
         tools:targetApi="31">
-        <service
-            android:name=".java.MyFirebaseMessagingService"
-            android:exported="false"
-            tools:ignore="MissingClass">
-            <intent-filter>
-                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-            </intent-filter>
-        </service>
-        <meta-data
-            android:name="com.google.firebase.messaging.default_notification_channel_id"
-            android:value="@string/default_notification_channel_id" />
         <activity
             android:name=".MainActivity"
             android:exported="true">

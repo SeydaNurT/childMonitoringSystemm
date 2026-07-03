@@ -9,6 +9,11 @@ android {
     namespace = "com.example.childmonitoring"
     compileSdk = 36
 
+    buildFeatures{
+        viewBinding = true
+    }
+
+
     defaultConfig {
         applicationId = "com.example.childmonitoring"
         minSdk = 23
@@ -60,5 +65,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.3.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.3.7")
 
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
 
 }
