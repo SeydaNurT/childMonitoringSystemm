@@ -17,5 +17,9 @@
         android:id="@+id/whoUseFagment"
         android:name="com.example.childmonitoring.ui.fragment.WhoUseFagment"
         android:label="fragment_who_use_fagment"
-        tools:layout="@layout/fragment_who_use_fagment" />
+        tools:layout="@layout/fragment_who_use_fagment" >
+        <action
+            android:id="@+id/actionwhoUseFagmentToFirstScreenFragment"
+            app:destination="@id/FirstScreenFragment" />
+    </fragment>
 </navigation>
