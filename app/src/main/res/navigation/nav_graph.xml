@@ -1,10 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/registerFragment">
+    app:startDestination="@id/FirstScreenFragment">
     <fragment
-        android:id="@+id/registerFragment"
-        android:name="com.example.childmonitoring.auth.view.RegisterFragment"
-        android:label="RegisterFragment" />
+        android:id="@+id/FirstScreenFragment"
+        android:name="com.example.childmonitoring.ui.fragment.FirstScreenFragment"
+        android:label="FirstScreenFragment"
+        tools:layout="@layout/fragment_first_screen" >
+        <action
+            android:id="@+id/actionFirstScreenFragmentToWhoUseFagment"
+            app:destination="@id/whoUseFagment" />
+    </fragment>
+    <fragment
+        android:id="@+id/whoUseFagment"
+        android:name="com.example.childmonitoring.ui.fragment.WhoUseFagment"
+        android:label="fragment_who_use_fagment"
+        tools:layout="@layout/fragment_who_use_fagment" />
 </navigation>
