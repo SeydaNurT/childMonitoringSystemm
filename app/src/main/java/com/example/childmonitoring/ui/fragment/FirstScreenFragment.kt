@@ -27,15 +27,9 @@ class FirstScreenFragment : Fragment() {
     private val userPassword: String
         get() = binding.passwordText.text.toString()
 
-
-
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         auth = Firebase.auth
-
-
-
     }
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -58,8 +52,6 @@ class FirstScreenFragment : Fragment() {
         binding.registerButton.setOnClickListener { register() }
 
         binding.signInButton.setOnClickListener { signIn() }
-
-
 
 
     }
@@ -109,6 +101,8 @@ class FirstScreenFragment : Fragment() {
 
 
     fun navigation(view : View){
+        val action = FirstScreenFragmentDirections.actionFirstScreenFragmentToWhoUseFagment()
+        Navigation.findNavController(view).navigate(action)
     }
 
 
