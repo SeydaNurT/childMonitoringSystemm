@@ -21,5 +21,17 @@
         <action
             android:id="@+id/actionwhoUseFagmentToFirstScreenFragment"
             app:destination="@id/FirstScreenFragment" />
+        <action
+            android:id="@+id/action_whoUseFagmentToParentQrScreenFragment"
+            app:destination="@id/parentQrScreenFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/parentQrScreenFragment"
+        android:name="com.example.childmonitoring.ui.fragment.ParentQrScreenFragment"
+        android:label="fragment_parent_qr_screen"
+        tools:layout="@layout/fragment_parent_qr_screen" >
+        <action
+            android:id="@+id/action_parentQrScreenFragment_to_FirstScreenFragment"
+            app:destination="@id/FirstScreenFragment" />
     </fragment>
 </navigation>
