@@ -64,7 +64,7 @@ class WhoUseFagment : Fragment() {
 
     fun child(){
         userDb("child")
-        val action = WhoUseFagmentDirections.actionwhoUseFagmentToFirstScreenFragment()
+        val action = WhoUseFagmentDirections.actionWhoUseFagmentToChildScanQrScreen()
         Navigation.findNavController(requireView()).navigate(action)
     }
 
