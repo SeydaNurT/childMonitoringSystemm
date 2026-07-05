@@ -24,6 +24,9 @@
         <action
             android:id="@+id/action_whoUseFagmentToParentQrScreenFragment"
             app:destination="@id/parentQrScreenFragment" />
+        <action
+            android:id="@+id/action_whoUseFagmentToChildScanQrScreen"
+            app:destination="@id/childScanQrScreen" />
     </fragment>
     <fragment
         android:id="@+id/parentQrScreenFragment"
@@ -34,4 +37,9 @@
             android:id="@+id/action_parentQrScreenFragment_to_FirstScreenFragment"
             app:destination="@id/FirstScreenFragment" />
     </fragment>
+    <fragment
+        android:id="@+id/childScanQrScreen"
+        android:name="com.example.childmonitoring.ui.fragment.ChildScanQrScreen"
+        android:label="fragment_child_scan_qr_screen"
+        tools:layout="@layout/fragment_child_scan_qr_screen" />
 </navigation>
