@@ -57,7 +57,7 @@ class WhoUseFagment : Fragment() {
 
     fun parent(){
         userDb("parent")
-        val action = WhoUseFagmentDirections.actionwhoUseFagmentToFirstScreenFragment()
+        val action = WhoUseFagmentDirections.actionWhoUseFagmentToParentQrScreenFragment()
         Navigation.findNavController(requireView()).navigate(action)
 
     }
@@ -92,7 +92,7 @@ class WhoUseFagment : Fragment() {
 
     }
 
-    /* fun saveUserRole(role : String){
+     fun saveUserRole(role : String){
          val user = auth.currentUser
          if(user != null){
              val userMap = hashMapOf<String, Any>()
@@ -102,7 +102,7 @@ class WhoUseFagment : Fragment() {
 
              db.collection("User").add(userMap)
          }
-     }*/
+     }
 
     override fun onDestroyView() {
         super.onDestroyView()
