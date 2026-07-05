@@ -36,10 +36,27 @@
         <action
             android:id="@+id/action_parentQrScreenFragment_to_FirstScreenFragment"
             app:destination="@id/FirstScreenFragment" />
+        <action
+            android:id="@+id/action_parentQrScreenFragmentToParentDashboardFragment"
+            app:destination="@id/parentDashboardFragment" />
     </fragment>
     <fragment
         android:id="@+id/childScanQrScreen"
         android:name="com.example.childmonitoring.ui.fragment.ChildScanQrScreen"
         android:label="fragment_child_scan_qr_screen"
-        tools:layout="@layout/fragment_child_scan_qr_screen" />
+        tools:layout="@layout/fragment_child_scan_qr_screen" >
+        <action
+            android:id="@+id/action_childScanQrScreenToChildDashboardFragment"
+            app:destination="@id/childDashboardFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/childDashboardFragment"
+        android:name="com.example.childmonitoring.ui.fragment.child.ChildDashboardFragment"
+        android:label="fragment_child_dashboard"
+        tools:layout="@layout/fragment_child_dashboard" />
+    <fragment
+        android:id="@+id/parentDashboardFragment"
+        android:name="com.example.childmonitoring.ui.fragment.parent.ParentDashboardFragment"
+        android:label="fragment_parent_dashboard"
+        tools:layout="@layout/fragment_parent_dashboard" />
 </navigation>
