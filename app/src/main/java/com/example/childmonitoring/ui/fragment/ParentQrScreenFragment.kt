@@ -3,7 +3,6 @@ package com.example.childmonitoring.ui.fragment
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
-import android.text.Layout.Directions
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.Menu
@@ -16,8 +15,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.Navigation
-import androidx.navigation.fragment.findNavController
 import com.example.childmonitoring.R
+import androidx.navigation.fragment.findNavController
 import com.example.childmonitoring.databinding.FragmentParentQrScreenBinding
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.firestore.SetOptions
@@ -76,6 +75,7 @@ class ParentQrScreenFragment : Fragment() {
         binding.imageView.visibility = View.VISIBLE
         binding.uuidForChild.visibility = View.GONE
 
+        listenForChildConnection(parentUid)
 
         // Menu
         requireActivity().addMenuProvider(object : MenuProvider {
@@ -84,19 +84,59 @@ class ParentQrScreenFragment : Fragment() {
             }
 
             override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-                TODO("Not yet implemented")
+                return when (menuItem.itemId) {
+
+                    R.id.menu_exit -> {
+                        val builder = AlertDialog.Builder(requireContext())
+                        builder.setTitle("EXIT")
+                        builder.setMessage("Are you sure you want to quit?")
+                        builder.setPositiveButton("Yes") { dialog, _ ->
+                            auth.signOut()
+                            val action = ParentQrScreenFragmentDirections.actionParentQrScreenFragmentToFirstScreenFragment()
+                            Navigation.findNavController(view).navigate(action)
+                            dialog.dismiss()
+                        }
+                        builder.setNegativeButton("No") { dialog, _ -> dialog.dismiss() }
+                        builder.show()
+                        true
+                    }
+
+                    /*  R.id.menu_show_map -> {
+                        val action = ParentQrScreenFragmentDirections.action..(parentUid)
+                        Navigation.findNavController(view).navigate(action)
+                        true
+                    } */
+
+                    else -> false
+                }
             }
 
         }, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
+    private fun listenForChildConnection(parentUid: String){
+        db.collection("users")
+            .whereEqualTo("parentUid" , parentUid)
+            .whereEqualTo("role", "child")
+            .addSnapshotListener { snapshot, error ->
+                if(error != null) return@addSnapshotListener
 
+                if(snapshot !=null && !snapshot.isEmpty) {
+                    val childDocument = snapshot.documents.first()
+                    val childUid = childDocument.id
+
+                    /* val action =
+                        ParentQrScreenFragmentDirections.actionParentQrScreenFragmentToFirstScreenFragment(childUid)
+                    findNavController().navigate(action) */
+                }
+            }
+    }
 
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
     }
 
-    // UUID text (opsiyon)
+    // UUID text gösterimi (isteğe bağlı)
     fun getUuid() {
         val parentUuid = auth.currentUser?.uid ?: "Problem"
         binding.uuidForChild.text = parentUuid
