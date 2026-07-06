@@ -62,5 +62,8 @@
         android:label="fragment_parent_dashboard"
         tools:layout="@layout/fragment_parent_dashboard" >
         <argument android:name="childUid" />
+        <action
+            android:id="@+id/actionParentDashboardFragmentToFirstScreenFragment"
+            app:destination="@id/FirstScreenFragment" />
     </fragment>
 </navigation>
