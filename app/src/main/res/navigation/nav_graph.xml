@@ -54,7 +54,7 @@
         android:name="com.example.childmonitoring.ui.fragment.child.ChildDashboardFragment"
         android:label="fragment_child_dashboard"
         tools:layout="@layout/fragment_child_dashboard" >
-        <argument android:name="parentUid" />
+        <argument android:name="childUserId" />
     </fragment>
     <fragment
         android:id="@+id/parentDashboardFragment"
@@ -65,5 +65,22 @@
         <action
             android:id="@+id/actionParentDashboardFragmentToFirstScreenFragment"
             app:destination="@id/FirstScreenFragment" />
+        <action
+            android:id="@+id/actionParentDashboardFragmentToParentShowLocationFragment"
+            app:destination="@id/parentShowLocationFragment" />
     </fragment>
+    <fragment
+        android:id="@+id/parentShowLocationFragment"
+        android:name="com.example.childmonitoring.ui.fragment.parent.ParentShowLocationFragment"
+        android:label="fragment_parent_show_location"
+        tools:layout="@layout/fragment_parent_show_location">
+
+    <argument
+        android:name="childUserId"
+        app:argType="string" />
+
+
+    </fragment>
+
+
 </navigation>
