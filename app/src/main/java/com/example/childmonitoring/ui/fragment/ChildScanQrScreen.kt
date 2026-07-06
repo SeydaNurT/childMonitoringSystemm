@@ -13,10 +13,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.Navigation
+import com.example.childmonitoring.databinding.FragmentChildScanQrScreenBinding
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.ktx.firestore
-import com.example.childmonitoring.databinding.FragmentChildScanQrScreenBinding
 import com.google.firebase.ktx.Firebase
 import com.google.zxing.integration.android.IntentIntegrator
 
@@ -135,9 +135,11 @@ class ChildScanQrScreen : Fragment() {
             .set(data, SetOptions.merge())
             .addOnSuccessListener {
                 Toast.makeText(requireContext(), "Succes Connections!", Toast.LENGTH_SHORT).show()
-                /*val action = ChildScanQrScreenDirections.action..()
-                Navigation.findNavController(requireView()).navigate(action) */
+                val action = ChildScanQrScreenDirections.actionChildScanQrScreenToChildDashboardFragment(parentUid)
+                Navigation.findNavController(requireView()).navigate(action)
 
+            }.addOnFailureListener { e ->
+                Toast.makeText(requireContext(), "Connections Error: ${e.message}", Toast.LENGTH_SHORT).show()
             }
     }
 
