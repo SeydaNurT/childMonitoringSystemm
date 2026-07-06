@@ -1,60 +1,67 @@
 package com.example.childmonitoring.ui.base
 
+import android.app.AlertDialog
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import androidx.navigation.fragment.findNavController
 import com.example.childmonitoring.R
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.ktx.auth
+import com.google.firebase.ktx.Firebase
+import androidx.lifecycle.Lifecycle
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
+abstract class BaseFragment : Fragment() {
 
-/**
- * A simple [Fragment] subclass.
- * Use the [BaseFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
-class BaseFragment : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
+    public lateinit var auth: FirebaseAuth
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
-        }
+        auth = Firebase.auth
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_base, container, false)
-    }
+    public fun setupExitMenu() {
+        requireActivity().addMenuProvider(object : MenuProvider {
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment BaseFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            BaseFragment().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
+            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                menuInflater.inflate(R.menu.main_menu, menu)
+
+                // Exit
+                menu.findItem(R.id.menu_show_map)?.isVisible = true
+            }
+
+            override fun onMenuItemSelected(item: MenuItem): Boolean {
+
+                return when (item.itemId) {
+
+                    R.id.menu_exit -> {
+
+                        AlertDialog.Builder(requireContext())
+                            .setTitle("Exit")
+                            .setMessage("Are you sure you want to quit?")
+                            .setPositiveButton("Yes") { dialog, _ ->
+
+                                auth.signOut()
+
+                                findNavController().navigate(
+                                    R.id.FirstScreenFragment
+                                )
+
+                                dialog.dismiss()
+                            }
+                            .setNegativeButton("No", null)
+                            .show()
+
+                        true
+                    }
+
+                    else -> false
                 }
             }
+
+        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 }
