@@ -29,6 +29,10 @@ class ParentDashboardAdapter(
         holder.binding.cardview.setOnClickListener{
             onClick(item)
         }
+        holder.binding.cardview.setOnClickListener {
+            android.util.Log.d("CARD_CLICK", "Clicked: ${item.type}")
+            onClick(item)
+        }
 
     }
 

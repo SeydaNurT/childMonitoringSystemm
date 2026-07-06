@@ -1,5 +1,6 @@
 package com.example.childmonitoring.ui.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -23,7 +24,11 @@ class ParentDashboardViewModel : ViewModel() {
                     }
                 }
 
-                override fun onCancelled(error: DatabaseError) {}
+
+                override fun onCancelled(error: DatabaseError) {
+                        Log.e("PARENT_LOCATION", error.message)
+                }
             })
     }
+
 }

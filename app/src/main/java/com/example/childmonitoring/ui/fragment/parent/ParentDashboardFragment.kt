@@ -1,6 +1,7 @@
 package com.example.childmonitoring.ui.fragment.parent
 
 import android.os.Bundle
+import android.util.Log
 import android.view.*
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -10,6 +11,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.appcompat.widget.Toolbar
 import androidx.navigation.fragment.NavHostFragment.Companion.findNavController
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
 import com.example.childmonitoring.R
 import com.example.childmonitoring.data.entitity.*
 import com.example.childmonitoring.databinding.FragmentParentDashboardBinding
@@ -20,10 +22,14 @@ import com.example.childmonitoring.ui.viewmodel.ParentDashboardViewModel
 class ParentDashboardFragment : BaseFragment() {
     private var _binding: FragmentParentDashboardBinding? = null
     private val binding get() = _binding!!
-    private val childUid = "CHILD_UID_HERE"
-
 
     private val viewModel: ParentDashboardViewModel by viewModels()
+
+    private val args: ParentDashboardFragmentArgs by navArgs()
+
+    private val childUid by lazy {
+        args.childUid
+    }
 
 
     override fun onCreateView(
@@ -42,7 +48,6 @@ class ParentDashboardFragment : BaseFragment() {
 
         setupExitMenu()
         setupRecycler()
-        observeLocation()
         autoNavigateIfConnected()
     }
 
@@ -55,28 +60,30 @@ class ParentDashboardFragment : BaseFragment() {
             DashboardItem("Screen Time", R.drawable.screentime2, DashboardType.SCREEN_TIME )
         )
 
-        val adapter = ParentDashboardAdapter(dashboardList) { item ->
+         val adapter = ParentDashboardAdapter(dashboardList) { item ->
             handleDashboardClick(item)
         }
         binding.rvDashboard.layoutManager = GridLayoutManager(requireContext(), 2)
         binding.rvDashboard.adapter = adapter
     }
 
-    private fun observeLocation(){
+    /* private fun observeLocation(){
         val childUid = "CHILD_UID_HERE"
         viewModel.observeChildLocation(childUid)
 
         viewModel.childLocation.observe(viewLifecycleOwner){ location ->
             Toast.makeText(requireContext(), "Child location: ${location.first}, ${location.second}", Toast.LENGTH_SHORT).show()
+            viewModel.childLocation.observe(viewLifecycleOwner) { location ->
+                Log.d("LOCATION", "Lat: ${location.first}, Lng: ${location.second}")
+            }
         }
 
-    }
-    private fun handleDashboardClick(item: DashboardItem) {
+    } */
+     private fun handleDashboardClick(item: DashboardItem) {
         when (item.type) {
             DashboardType.LOCATION -> {
-                /* val action = ParentDashboardFragmentDirections
-                    .action..(childUserId = "CHILD_UID_HERE")
-                findNavController().navigate(action) */
+                  val action = ParentDashboardFragmentDirections.actionParentDashboardFragmentToParentShowLocationFragment(childUid)
+                findNavController().navigate(action)
             }
 
             else -> {}
@@ -88,7 +95,7 @@ class ParentDashboardFragment : BaseFragment() {
         viewModel.childLocation.observe(viewLifecycleOwner) { location ->
             if (location != null) {
                 // enter dashboard
-                /* val action = ParentScreenFragmentDirections
+                /* val action = ParentDashboardFragmentDirections
                     .action..(childUserId = childUid)
                 findNavController().navigate(action) */
             }
