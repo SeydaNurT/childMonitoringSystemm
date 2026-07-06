@@ -1,9 +1,9 @@
 package com.example.childmonitoring.ui.fragment.parent
 
-
 import android.os.Bundle
 import android.view.*
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.GridLayoutManager
@@ -14,9 +14,10 @@ import com.example.childmonitoring.R
 import com.example.childmonitoring.data.entitity.*
 import com.example.childmonitoring.databinding.FragmentParentDashboardBinding
 import com.example.childmonitoring.ui.adapter.ParentDashboardAdapter
+import com.example.childmonitoring.ui.base.BaseFragment
 import com.example.childmonitoring.ui.viewmodel.ParentDashboardViewModel
 
-class ParentDashboardFragment : Fragment() {
+class ParentDashboardFragment : BaseFragment() {
     private var _binding: FragmentParentDashboardBinding? = null
     private val binding get() = _binding!!
     private val childUid = "CHILD_UID_HERE"
@@ -36,8 +37,10 @@ class ParentDashboardFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val toolbar = view.findViewById<Toolbar>(R.id.toolbar2)
         toolbar.title = " "
+        (requireActivity() as AppCompatActivity).setSupportActionBar(toolbar)
         val rv = binding.rvDashboard
 
+        setupExitMenu()
         setupRecycler()
         observeLocation()
         autoNavigateIfConnected()
