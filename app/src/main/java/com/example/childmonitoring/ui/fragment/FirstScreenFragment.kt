@@ -56,7 +56,11 @@ class FirstScreenFragment : Fragment() {
 
     }
     fun signIn(){
-        if(userPassword.isEmpty() || userEmail.isEmpty()){
+        if(userPassword.isEmpty() || userEmail.isEmpty() || userPassword.length>8){
+            if (userPassword.length>8){
+                Toast.makeText(context, "Password must be 8 characters or much",Toast.LENGTH_LONG).show()
+            }
+
             Toast.makeText(context, "Fill in all fields",Toast.LENGTH_LONG).show()
             return
         }

@@ -101,11 +101,11 @@ class ParentQrScreenFragment : Fragment() {
                         true
                     }
 
-                    /*  R.id.menu_show_map -> {
-                        val action = ParentQrScreenFragmentDirections.action..(parentUid)
+                      R.id.menu_show_map -> {
+                        val action = ParentQrScreenFragmentDirections.actionParentQrScreenFragmentToParentDashboardFragment(childUid = parentUid)
                         Navigation.findNavController(view).navigate(action)
                         true
-                    } */
+                    }
 
                     else -> false
                 }
@@ -124,9 +124,9 @@ class ParentQrScreenFragment : Fragment() {
                     val childDocument = snapshot.documents.first()
                     val childUid = childDocument.id
 
-                    /* val action =
-                        ParentQrScreenFragmentDirections.actionParentQrScreenFragmentToFirstScreenFragment(childUid)
-                    findNavController().navigate(action) */
+                     val action =
+                        ParentQrScreenFragmentDirections.actionParentQrScreenFragmentToParentDashboardFragment(childUid = parentUid)
+                    findNavController().navigate(action)
                 }
             }
     }
