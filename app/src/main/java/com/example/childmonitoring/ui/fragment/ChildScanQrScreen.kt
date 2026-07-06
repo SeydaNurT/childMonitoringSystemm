@@ -13,7 +13,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.Navigation
+import androidx.navigation.fragment.findNavController
 import com.example.childmonitoring.databinding.FragmentChildScanQrScreenBinding
+import com.example.childmonitoring.ui.fragment.ChildScanQrScreenDirections.Companion.actionChildScanQrScreenToChildDashboardFragment
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.ktx.firestore
@@ -68,6 +70,11 @@ class ChildScanQrScreen : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val childUid = auth.currentUser?.uid
+        if (childUid != null) {
+            listenForParentConnection(childUid)
+        }
 
         binding.qrScanButton.setOnClickListener {
             when {
@@ -140,6 +147,30 @@ class ChildScanQrScreen : Fragment() {
 
             }.addOnFailureListener { e ->
                 Toast.makeText(requireContext(), "Connections Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+    }
+
+    private fun listenForParentConnection(childUid: String) {
+
+        db.collection("users")
+            .document(childUid)
+            .addSnapshotListener { snapshot, error ->
+
+                if (error != null) return@addSnapshotListener
+
+                if (snapshot != null && snapshot.exists()) {
+
+                    val parentUid = snapshot.getString("parentUid")
+
+                    if (!parentUid.isNullOrEmpty()) {
+
+                        val action =
+                            ChildScanQrScreenDirections
+                                .actionChildScanQrScreenToChildDashboardFragment(parentUid)
+
+                        findNavController().navigate(action)
+                    }
+                }
             }
     }
 
