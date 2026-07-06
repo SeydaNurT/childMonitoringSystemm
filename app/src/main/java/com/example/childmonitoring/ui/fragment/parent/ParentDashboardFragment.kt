@@ -1,24 +1,101 @@
 package com.example.childmonitoring.ui.fragment.parent
 
+
 import android.os.Bundle
+import android.view.*
+import android.widget.Toast
 import androidx.fragment.app.Fragment
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import androidx.fragment.app.viewModels
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.appcompat.widget.Toolbar
+import androidx.navigation.fragment.NavHostFragment.Companion.findNavController
+import androidx.navigation.fragment.findNavController
 import com.example.childmonitoring.R
+import com.example.childmonitoring.data.entitity.*
+import com.example.childmonitoring.databinding.FragmentParentDashboardBinding
+import com.example.childmonitoring.ui.adapter.ParentDashboardAdapter
+import com.example.childmonitoring.ui.viewmodel.ParentDashboardViewModel
 
 class ParentDashboardFragment : Fragment() {
+    private var _binding: FragmentParentDashboardBinding? = null
+    private val binding get() = _binding!!
+    private val childUid = "CHILD_UID_HERE"
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-        }
-    }
+
+    private val viewModel: ParentDashboardViewModel by viewModels()
+
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_parent_dashboard, container, false)
+    ): View {
+        _binding = FragmentParentDashboardBinding.inflate(inflater, container, false)
+        return binding.root
     }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        val toolbar = view.findViewById<Toolbar>(R.id.toolbar2)
+        toolbar.title = " "
+        val rv = binding.rvDashboard
+
+        setupRecycler()
+        observeLocation()
+        autoNavigateIfConnected()
+    }
+
+
+    private fun setupRecycler(){
+        val dashboardList = listOf(
+            DashboardItem("Location",R.drawable.location2 ,DashboardType.LOCATION ),
+            DashboardItem("Call Logs", R.drawable.calllogs2 ,DashboardType.CALL_LOGS ),
+            DashboardItem("Messages", R.drawable.chat, DashboardType.MESSAGES ),
+            DashboardItem("Screen Time", R.drawable.screentime2, DashboardType.SCREEN_TIME )
+        )
+
+        val adapter = ParentDashboardAdapter(dashboardList) { item ->
+            handleDashboardClick(item)
+        }
+        binding.rvDashboard.layoutManager = GridLayoutManager(requireContext(), 2)
+        binding.rvDashboard.adapter = adapter
+    }
+
+    private fun observeLocation(){
+        val childUid = "CHILD_UID_HERE"
+        viewModel.observeChildLocation(childUid)
+
+        viewModel.childLocation.observe(viewLifecycleOwner){ location ->
+            Toast.makeText(requireContext(), "Child location: ${location.first}, ${location.second}", Toast.LENGTH_SHORT).show()
+        }
+
+    }
+    private fun handleDashboardClick(item: DashboardItem) {
+        when (item.type) {
+            DashboardType.LOCATION -> {
+                /* val action = ParentDashboardFragmentDirections
+                    .action..(childUserId = "CHILD_UID_HERE")
+                findNavController().navigate(action) */
+            }
+
+            else -> {}
+        }
+
+    }
+    private fun autoNavigateIfConnected() {
+        /*when child loc came  */
+        viewModel.childLocation.observe(viewLifecycleOwner) { location ->
+            if (location != null) {
+                // enter dashboard
+                /* val action = ParentScreenFragmentDirections
+                    .action..(childUserId = childUid)
+                findNavController().navigate(action) */
+            }
+        }
+    }
+
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
 }
