@@ -1,6 +1,7 @@
 package com.example.childmonitoring.ui.fragment.child
 
 import android.Manifest
+import android.app.AlertDialog
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationListener
@@ -8,7 +9,11 @@ import android.location.LocationManager
 import androidx.fragment.app.Fragment
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
@@ -16,8 +21,12 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.MenuProvider
+import androidx.lifecycle.Lifecycle
+import androidx.navigation.fragment.findNavController
 import com.example.childmonitoring.R
 import com.example.childmonitoring.databinding.FragmentChildDashboardBinding
+import com.example.childmonitoring.ui.base.BaseFragment
 
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -45,6 +54,7 @@ class ChildDashboardFragment : androidx.fragment.app.Fragment(), OnMapReadyCallb
     private lateinit var locationListener: LocationListener
     private lateinit var permissionLauncher: ActivityResultLauncher<String>
 
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -60,9 +70,10 @@ class ChildDashboardFragment : androidx.fragment.app.Fragment(), OnMapReadyCallb
 
         val mapFragment = childFragmentManager.findFragmentById(R.id.map) as SupportMapFragment?
         mapFragment?.getMapAsync(this)
-
         registerLauncher()
     }
+
+
 
     override fun onMapReady(googleMap: GoogleMap) {
         mMap = googleMap
@@ -92,7 +103,7 @@ class ChildDashboardFragment : androidx.fragment.app.Fragment(), OnMapReadyCallb
                         .child("location")
                         .setValue(locationMap)
 
-
+                    Log.d("CHILD_LOCATION", "Lat=${location.latitude}, Lng=${location.longitude}")
 
                 }
             }
@@ -137,8 +148,51 @@ class ChildDashboardFragment : androidx.fragment.app.Fragment(), OnMapReadyCallb
 
     }
 
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
     }
+    public fun exitMenu() {
+        requireActivity().addMenuProvider(object : MenuProvider {
+
+            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                menuInflater.inflate(R.menu.main_menu, menu)
+
+
+                menu.findItem(R.id.menu_show_map)?.isVisible = true
+            }
+
+            override fun onMenuItemSelected(item: MenuItem): Boolean {
+
+                return when (item.itemId) {
+
+                    R.id.menu_exit -> {
+
+                        AlertDialog.Builder(requireContext())
+                            .setTitle("Exit")
+                            .setMessage("Are you sure you want to quit?")
+                            .setPositiveButton("Yes") { dialog, _ ->
+
+                                auth.signOut()
+
+                                findNavController().navigate(
+                                    R.id.FirstScreenFragment
+                                )
+
+                                dialog.dismiss()
+                            }
+                            .setNegativeButton("No", null)
+                            .show()
+
+                        true
+                    }
+
+                    else -> false
+                }
+            }
+
+        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
+    }
+
 }

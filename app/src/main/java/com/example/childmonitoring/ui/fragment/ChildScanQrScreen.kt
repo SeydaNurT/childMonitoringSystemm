@@ -15,7 +15,6 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.Navigation
 import androidx.navigation.fragment.findNavController
 import com.example.childmonitoring.databinding.FragmentChildScanQrScreenBinding
-import com.example.childmonitoring.ui.fragment.ChildScanQrScreenDirections.Companion.actionChildScanQrScreenToChildDashboardFragment
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.ktx.firestore
