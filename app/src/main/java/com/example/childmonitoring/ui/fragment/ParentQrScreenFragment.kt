@@ -125,7 +125,7 @@ class ParentQrScreenFragment : Fragment() {
                     val childUid = childDocument.id
 
                      val action =
-                        ParentQrScreenFragmentDirections.actionParentQrScreenFragmentToParentDashboardFragment(childUid = parentUid)
+                        ParentQrScreenFragmentDirections.actionParentQrScreenFragmentToParentDashboardFragment(childUid = childUid)
                     findNavController().navigate(action)
                 }
             }
@@ -136,13 +136,13 @@ class ParentQrScreenFragment : Fragment() {
         _binding = null
     }
 
-    // UUID text gösterimi (isteğe bağlı)
+    // UUID text
     fun getUuid() {
         val parentUuid = auth.currentUser?.uid ?: "Problem"
         binding.uuidForChild.text = parentUuid
     }
 
-    // QR Kodu oluşturma
+    // QR generator
     fun generateQrCode(text: String): Bitmap {
         val writer = QRCodeWriter()
         val bitMatrix = writer.encode(text, BarcodeFormat.QR_CODE, 512, 512)
