@@ -1,26 +1,144 @@
 package com.example.childmonitoring.ui.fragment.child
 
-import android.os.Bundle
+import android.Manifest
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
 import androidx.fragment.app.Fragment
+
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.example.childmonitoring.R
+import com.example.childmonitoring.databinding.FragmentChildDashboardBinding
 
-class ChildDashboardFragment : Fragment() {
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.OnMapReadyCallback
+import com.google.android.gms.maps.SupportMapFragment
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MarkerOptions
+import com.google.firebase.Timestamp
+import com.google.firebase.auth.ktx.auth
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
+import com.google.firebase.firestore.ktx.firestore
+import com.google.firebase.ktx.Firebase
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
+class ChildDashboardFragment : androidx.fragment.app.Fragment(), OnMapReadyCallback {
+
+    private lateinit var mMap: GoogleMap
+    private var _binding: FragmentChildDashboardBinding? = null
+    private val binding get() = _binding!!
+    private val database = FirebaseDatabase.getInstance()
+    private val auth = Firebase.auth
+
+    private lateinit var locationManager: LocationManager
+    private lateinit var locationListener: LocationListener
+    private lateinit var permissionLauncher: ActivityResultLauncher<String>
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = FragmentChildDashboardBinding.inflate(inflater, container, false)
+        return binding.root
+
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val mapFragment = childFragmentManager.findFragmentById(R.id.map) as SupportMapFragment?
+        mapFragment?.getMapAsync(this)
+
+        registerLauncher()
+    }
+
+    override fun onMapReady(googleMap: GoogleMap) {
+        mMap = googleMap
+
+        locationManager = requireContext().getSystemService(AppCompatActivity.LOCATION_SERVICE) as LocationManager
+
+        locationListener = object : LocationListener {
+
+            override fun onLocationChanged(location: Location) {
+                mMap.clear()
+                val userLocation = LatLng(location.latitude, location.longitude)
+                mMap.addMarker(MarkerOptions().position(userLocation).title("Your Location"))
+                mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(userLocation, 15f))
+
+
+                val currentUser = auth.currentUser
+                if(currentUser != null) {
+                    val userUid = currentUser.uid
+                    val locationMap = mapOf(
+                        "lng" to location.longitude,
+                        "lat" to location.latitude,
+                        "timestamp" to System.currentTimeMillis()
+                    )
+
+                    database.getReference("children")
+                        .child(userUid)
+                        .child("location")
+                        .setValue(locationMap)
+
+
+
+                }
+            }
+            @Deprecated("Deprecated in Java")
+            override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+
+            override fun onProviderEnabled(provider: String) {}
+
+            override fun onProviderDisabled(provider: String) {}
+        }
+
+
+
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+        } else {
+            startLocationUpdates()
         }
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_child_dashboard, container, false)
+    private fun startLocationUpdates() {
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 5000, 10f, locationListener)
+            val lastKnownLocation = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+            if (lastKnownLocation != null) {
+                val lastKnownLatLng = LatLng(lastKnownLocation.latitude, lastKnownLocation.longitude)
+                mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(lastKnownLatLng, 15f))
+            }
+        }
     }
 
+    private fun registerLauncher() {
+        permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { result ->
+            if (result) {
+                startLocationUpdates()
+            } else {
+                Toast.makeText(requireContext(), "Permission doesn't granted!", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+    fun db(){
+
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
 }
