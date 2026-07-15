@@ -1,5 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ChildMonitoring</string>
+    <string name="app_name">ChildMonitoringSystem</string>
+    <string name="greeting_prefix">Hello</string>
+    <string name="greeting_suffix">!</string>
+    <string name="subtitle">It\'s great to be safe!</string>
+
+    <string name="sos_title">SOS</string>
+    <string name="sos_desc">In an emergency, ask for help immediately.</string>
+
+    <string name="location_title">LOCATION</string>
+    <string name="location_desc">See your location and stay safe.</string>
+
+    <string name="chat_title">CHAT</string>
+    <string name="chat_desc">Talk to your family and stay in touch.</string>
+
+    <string-array name="gender_array">
+        <item>Select gender</item>
+        <item>Female</item>
+        <item>Male</item>
+        <item>Other</item>
+    </string-array>
+
+    <string-array name="role_array">
+        <item>Select role</item>
+        <item>Parent</item>
+        <item>Child</item>
+    </string-array>
+
+
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>
