@@ -5,4 +5,35 @@
     <color name="backGround">#8ADCE7</color>
     <color name="buttonOne">#2196F3</color>
     <color name="buttonOther">#3F51B5</color>
+    <color name="backgroundTop">#EAF7FF</color>
+    <color name="backgroundBottom">#F6E9FF</color>
+
+    <color name="cardColor">#F6EEFF</color>
+    <color name="purple">#7D5CFF</color>
+    <color name="pink">#FF4FA3</color>
+    <color name="blue">#5B6BFF</color>
+    <color name="cyan">#67E4FF</color>
+    <color name="textDark">#4D43B8</color>
+    <color name="textGray">#757575</color>
+
+    <color name="bg_purple_top">#D6D3FF</color>
+    <color name="bg_purple_bottom">#C3BFFA</color>
+
+    <color name="card_bg">#E5E2FB</color>
+    <color name="text_title">#2D2A6B</color>
+    <color name="text_body">#5C5A8A</color>
+
+    <color name="sos_start">#FF6FA0</color>
+    <color name="sos_end">#E63A6B</color>
+    <color name="sos_ring">#7FDBFF</color>
+
+    <color name="location_purple">#8B5CF6</color>
+    <color name="chat_blue">#3B5BFF</color>
+
+    <color name="star_bg">#FFFFFF</color>
+    <color name="star_icon">#FFC531</color>
+
+
+    <color name="nav_icon">#6C6A9E</color>
+    <color name="nav_icon_active">#4B3FE0</color>
 </resources>
