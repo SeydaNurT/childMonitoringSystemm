@@ -13,7 +13,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
 
-//PARENT
+
 class FirstScreenFragment : Fragment() {
     private var _binding: FragmentFirstScreenBinding? = null
     private val binding get() = _binding!!
@@ -45,19 +45,19 @@ class FirstScreenFragment : Fragment() {
 
         val curUser = auth.currentUser
         if(curUser != null){
-            navigation(view)
+            navigationByRole(curUser.uid, view)
             return
         }
 
-        binding.registerButton.setOnClickListener { register() }
+        binding.registerButton.setOnClickListener { navigationRegister(view) }
 
         binding.signInButton.setOnClickListener { signIn() }
 
 
     }
     fun signIn(){
-        if(userPassword.isEmpty() || userEmail.isEmpty() || userPassword.length>8){
-            if (userPassword.length>8){
+        if(userPassword.isEmpty() || userEmail.isEmpty() || userPassword.length<8){
+            if (userPassword.length<8){
                 Toast.makeText(context, "Password must be 8 characters or much",Toast.LENGTH_LONG).show()
             }
 
@@ -68,35 +68,17 @@ class FirstScreenFragment : Fragment() {
         auth.signInWithEmailAndPassword(userEmail,userPassword)
             .addOnCompleteListener { task ->
                 if(task.isSuccessful){
-                    //sign in succes
-                    val currentUser = auth.currentUser?.email?.substringBefore("@") ?: "User"
+                    val uid = auth.currentUser?.uid ?: return@addOnCompleteListener
 
-                    Toast.makeText(context,"Welcome $currentUser",Toast.LENGTH_LONG).show()
-                    navigation(requireView())
+                    Toast.makeText(context, "Welcome!", Toast.LENGTH_LONG).show()
+                    navigationByRole(uid, requireView())
                 }
             }.addOnFailureListener { exception ->
                 Toast.makeText(context,exception.localizedMessage,Toast.LENGTH_LONG).show()
             }
     }
 
-    fun register(){
-        if(userPassword.isEmpty() || userEmail.isEmpty()){
-            Toast.makeText(context , "Fill in all fields" , Toast.LENGTH_LONG).show()
-            return
-        }
-        auth.createUserWithEmailAndPassword(userEmail,userPassword)
-            .addOnCompleteListener{ task ->
-                if(task.isSuccessful){
-                    val currentUser = auth.currentUser?.email?.substringBefore("@") ?: "User"
-                    Toast.makeText(context,"Welcome $currentUser",Toast.LENGTH_LONG).show()
-                    /* navigation(requireView())   */
-                }
-            }.addOnFailureListener { exception ->
-                //authentication fail
-                Toast.makeText(context,exception.localizedMessage,Toast.LENGTH_LONG).show()
 
-            }
-    }
 
     override fun onDestroyView() {
         super.onDestroyView()
@@ -104,8 +86,31 @@ class FirstScreenFragment : Fragment() {
     }
 
 
-    fun navigation(view : View){
-        val action = FirstScreenFragmentDirections.actionFirstScreenFragmentToWhoUseFagment()
+    private fun navigationByRole(uid: String, view: View) {
+        db.collection("users").document(uid).get()
+            .addOnSuccessListener { doc ->
+                when (doc.getString("role")) {
+                    "parent" -> {
+                        val action = FirstScreenFragmentDirections.actionFirstScreenFragmentToParentQrScreenFragment()
+                        Navigation.findNavController(view).navigate(action)
+                    }
+                    "child" -> {
+                        val action = FirstScreenFragmentDirections.actionFirstScreenFragmentToChildScanQrScreen()
+                        Navigation.findNavController(view).navigate(action)
+                    }
+                    else -> {
+                        Toast.makeText(context, "Role information not found; please sign in again!", Toast.LENGTH_LONG).show()
+                        auth.signOut()
+                    }
+                }
+            }
+            .addOnFailureListener {
+                Toast.makeText(context, "User information could not be retrieved.: ${it.message}", Toast.LENGTH_LONG).show()
+            }
+    }
+
+    fun navigationRegister(view : View){
+        val action = FirstScreenFragmentDirections.actionFirstScreenFragmentToRegisterFragment()
         Navigation.findNavController(view).navigate(action)
     }
 
