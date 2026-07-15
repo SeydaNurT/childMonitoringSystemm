@@ -10,23 +10,20 @@
         android:label="FirstScreenFragment"
         tools:layout="@layout/fragment_first_screen" >
         <action
-            android:id="@+id/actionFirstScreenFragmentToWhoUseFagment"
-            app:destination="@id/whoUseFagment" />
-    </fragment>
-    <fragment
-        android:id="@+id/whoUseFagment"
-        android:name="com.example.childmonitoring.ui.fragment.WhoUseFagment"
-        android:label="fragment_who_use_fagment"
-        tools:layout="@layout/fragment_who_use_fagment" >
+            android:id="@+id/actionFirstScreenFragmentToRegisterFragment"
+            app:destination="@id/registerFragment" />
         <action
-            android:id="@+id/actionwhoUseFagmentToFirstScreenFragment"
-            app:destination="@id/FirstScreenFragment" />
-        <action
-            android:id="@+id/action_whoUseFagmentToParentQrScreenFragment"
+            android:id="@+id/actionFirstScreenFragmentToParentQrScreenFragment"
             app:destination="@id/parentQrScreenFragment" />
         <action
-            android:id="@+id/action_whoUseFagmentToChildScanQrScreen"
+            android:id="@+id/actionFirstScreenFragmentToChildScanQrScreen"
             app:destination="@id/childScanQrScreen" />
+        <action
+            android:id="@+id/actionFirstScreenFragmentToParentDashboardFragment"
+            app:destination="@id/parentDashboardFragment" />
+        <action
+            android:id="@+id/actionFirstScreenFragmentToFirstChildDashboardFragment"
+            app:destination="@id/firstChildDashboardFragment" />
     </fragment>
     <fragment
         android:id="@+id/parentQrScreenFragment"
@@ -46,8 +43,8 @@
         android:label="fragment_child_scan_qr_screen"
         tools:layout="@layout/fragment_child_scan_qr_screen" >
         <action
-            android:id="@+id/actionChildScanQrScreenToChildDashboardFragment"
-            app:destination="@id/childDashboardFragment" />
+            android:id="@+id/action_childScanQrScreenToFirstChildDashboardFragment"
+            app:destination="@id/firstChildDashboardFragment" />
     </fragment>
     <fragment
         android:id="@+id/childDashboardFragment"
@@ -80,6 +77,18 @@
         app:argType="string" />
 
 
+    </fragment>
+    <fragment
+        android:id="@+id/firstChildDashboardFragment"
+        android:name="com.example.childmonitoring.ui.fragment.child.FirstChildDashboardFragment"
+        android:label="FirstChildDashboardFragment" />
+    <fragment
+        android:id="@+id/registerFragment"
+        android:name="com.example.childmonitoring.ui.fragment.RegisterFragment"
+        android:label="RegisterFragment" >
+        <action
+            android:id="@+id/actionRegisterFragmentToFirstScreenFragment"
+            app:destination="@id/FirstScreenFragment" />
     </fragment>
 
 

@@ -90,14 +90,8 @@ class FirstScreenFragment : Fragment() {
         db.collection("users").document(uid).get()
             .addOnSuccessListener { doc ->
                 when (doc.getString("role")) {
-                    "parent" -> {
-                        val action = FirstScreenFragmentDirections.actionFirstScreenFragmentToParentQrScreenFragment()
-                        Navigation.findNavController(view).navigate(action)
-                    }
-                    "child" -> {
-                        val action = FirstScreenFragmentDirections.actionFirstScreenFragmentToChildScanQrScreen()
-                        Navigation.findNavController(view).navigate(action)
-                    }
+                    "parent" -> handleParentNavigation(uid, view)
+                    "child" -> handleChildNavigation(doc, view)
                     else -> {
                         Toast.makeText(context, "Role information not found; please sign in again!", Toast.LENGTH_LONG).show()
                         auth.signOut()
@@ -114,7 +108,45 @@ class FirstScreenFragment : Fragment() {
         Navigation.findNavController(view).navigate(action)
     }
 
-
-
-
+    private fun handleChildNavigation(doc: com.google.firebase.firestore.DocumentSnapshot, view: View) {
+        val parentUid = doc.getString("parentUid")
+        if (!parentUid.isNullOrEmpty()) {
+            // dashboard
+            val action =
+                FirstScreenFragmentDirections.actionFirstScreenFragmentToFirstChildDashboardFragment()
+            Navigation.findNavController(view).navigate(action)
+        } else {
+            //  QR
+            val action =
+                FirstScreenFragmentDirections.actionFirstScreenFragmentToChildScanQrScreen()
+            Navigation.findNavController(view).navigate(action)
+        }
+    }
+    private fun handleParentNavigation(parentUid: String, view: View) {
+        db.collection("users")
+            .whereEqualTo("parentUid", parentUid)
+            .whereEqualTo("role", "child")
+            .get()
+            .addOnSuccessListener { snapshot ->
+                if (!snapshot.isEmpty) {
+                    // dashboard
+                    val childUid = snapshot.documents.first().id
+                    val action = FirstScreenFragmentDirections
+                        .actionFirstScreenFragmentToParentDashboardFragment(childUid = childUid)
+                    Navigation.findNavController(view).navigate(action)
+                } else {
+                    // QR
+                    val action =
+                        FirstScreenFragmentDirections.actionFirstScreenFragmentToParentQrScreenFragment()
+                    Navigation.findNavController(view).navigate(action)
+                }
+            }
+            .addOnFailureListener {
+                Toast.makeText(
+                    context,
+                    "Connection check failed: ${it.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+    }
 }
