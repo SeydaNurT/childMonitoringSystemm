@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#8ADCE7"
-    tools:context=".auth.view.FirstScreenFragment">
+    tools:context=".ui.fragment.FirstScreenFragment">
 
     <EditText
         android:id="@+id/eMailText"
