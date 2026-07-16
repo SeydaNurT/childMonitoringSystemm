@@ -1,19 +1,27 @@
 package com.example.childmonitoring.ui.fragment
 
 import android.Manifest
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.Navigation
 import androidx.navigation.fragment.findNavController
+import com.example.childmonitoring.R
 import com.example.childmonitoring.databinding.FragmentChildScanQrScreenBinding
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.firestore.SetOptions
@@ -70,9 +78,12 @@ class ChildScanQrScreen : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        (requireActivity() as AppCompatActivity).setSupportActionBar(binding.childLoginToolbar)
+
+        exitMenu()
         val childUid = auth.currentUser?.uid
         if (childUid != null) {
-            listenForParentConnection(childUid)
+            /* listenForParentConnection(childUid) */
         }
 
         binding.qrScanButton.setOnClickListener {
@@ -141,7 +152,7 @@ class ChildScanQrScreen : Fragment() {
             .set(data, SetOptions.merge())
             .addOnSuccessListener {
                 Toast.makeText(requireContext(), "Succes Connections!", Toast.LENGTH_SHORT).show()
-                val action = ChildScanQrScreenDirections.actionChildScanQrScreenToChildDashboardFragment(parentUid)
+                val action = ChildScanQrScreenDirections.actionChildScanQrScreenToFirstChildDashboardFragment()
                 Navigation.findNavController(requireView()).navigate(action)
 
             }.addOnFailureListener { e ->
@@ -149,7 +160,7 @@ class ChildScanQrScreen : Fragment() {
             }
     }
 
-    private fun listenForParentConnection(childUid: String) {
+    /* private fun listenForParentConnection(childUid: String) {
 
         db.collection("users")
             .document(childUid)
@@ -165,12 +176,55 @@ class ChildScanQrScreen : Fragment() {
 
                         val action =
                             ChildScanQrScreenDirections
-                                .actionChildScanQrScreenToChildDashboardFragment(parentUid)
+                                .actionChildScanQrScreenToFirstChildDashboardFragment()
 
                         findNavController().navigate(action)
                     }
                 }
             }
+    } */
+
+
+    private fun exitMenu() {
+        requireActivity().addMenuProvider(object : MenuProvider {
+
+            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                menuInflater.inflate(R.menu.main_menu, menu)
+
+
+                menu.findItem(R.id.menu_show_map)?.isVisible = true
+            }
+
+            override fun onMenuItemSelected(item: MenuItem): Boolean {
+
+                return when (item.itemId) {
+
+                    R.id.menu_exit -> {
+
+                        AlertDialog.Builder(requireContext())
+                            .setTitle("Exit")
+                            .setMessage("Are you sure you want to quit?")
+                            .setPositiveButton("Yes") { dialog, _ ->
+
+                                auth.signOut()
+
+                                findNavController().navigate(
+                                    R.id.FirstScreenFragment
+                                )
+
+                                dialog.dismiss()
+                            }
+                            .setNegativeButton("No", null)
+                            .show()
+
+                        true
+                    }
+
+                    else -> false
+                }
+            }
+
+        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
 

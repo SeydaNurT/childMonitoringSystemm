@@ -53,7 +53,7 @@ class ParentQrScreenFragment : Fragment() {
 
         val parentUid = auth.currentUser?.uid ?: return
 
-        // 1. Firestore’a familyId
+        // 1. Firestore fam ID
         val familyId = generateFamilyId()
 
         db.collection("users").document(parentUid)
