@@ -2,6 +2,7 @@ package com.example.childmonitoring.data.entitity
 
 data class DashboardItem(
     val title: String,
+    val description: String,
     val icon: Int,
     val type: DashboardType
 )

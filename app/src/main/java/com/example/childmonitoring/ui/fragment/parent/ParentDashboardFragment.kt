@@ -45,6 +45,7 @@ class ParentDashboardFragment : BaseFragment() {
         toolbar.title = " "
         (requireActivity() as AppCompatActivity).setSupportActionBar(toolbar)
         val rv = binding.rvDashboard
+        binding.rvDashboard.layoutManager = GridLayoutManager(requireContext(), 1)
 
         setupExitMenu()
         setupRecycler()
@@ -54,16 +55,17 @@ class ParentDashboardFragment : BaseFragment() {
 
     private fun setupRecycler(){
         val dashboardList = listOf(
-            DashboardItem("Location",R.drawable.location2 ,DashboardType.LOCATION ),
-            DashboardItem("Call Logs", R.drawable.calllogs2 ,DashboardType.CALL_LOGS ),
-            DashboardItem("Messages", R.drawable.chat, DashboardType.MESSAGES ),
-            DashboardItem("Screen Time", R.drawable.screentime2, DashboardType.SCREEN_TIME )
+            DashboardItem("Location", "See where your child is right now", R.drawable.location2, DashboardType.LOCATION),
+        DashboardItem("Call Logs", "Review recent calls", R.drawable.calllogs2, DashboardType.CALL_LOGS),
+        DashboardItem("Messages", "Check message activity", R.drawable.chat, DashboardType.MESSAGES),
+        DashboardItem("Screen Time", "Track daily usage", R.drawable.screentime2, DashboardType.SCREEN_TIME)
         )
+
 
          val adapter = ParentDashboardAdapter(dashboardList) { item ->
             handleDashboardClick(item)
         }
-        binding.rvDashboard.layoutManager = GridLayoutManager(requireContext(), 2)
+        binding.rvDashboard.layoutManager = GridLayoutManager(requireContext(), 1)
         binding.rvDashboard.adapter = adapter
     }
 

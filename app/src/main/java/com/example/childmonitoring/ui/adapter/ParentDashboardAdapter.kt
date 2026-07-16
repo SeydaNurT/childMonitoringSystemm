@@ -25,6 +25,8 @@ class ParentDashboardAdapter(
         val item = itemList[position]
 
         holder.binding.imageView4.setImageResource(item.icon)
+        holder.binding.tvCardTitle.text = item.title
+        holder.binding.tvCardDesc.text = item.description
 
         holder.binding.cardview.setOnClickListener{
             onClick(item)
