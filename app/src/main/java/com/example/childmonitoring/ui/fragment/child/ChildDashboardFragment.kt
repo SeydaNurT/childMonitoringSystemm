@@ -6,7 +6,7 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
-import androidx.fragment.app.Fragment
+import android.location.Criteria
 
 import android.os.Bundle
 import android.util.Log
@@ -26,7 +26,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import com.example.childmonitoring.R
 import com.example.childmonitoring.databinding.FragmentChildDashboardBinding
-import com.example.childmonitoring.ui.base.BaseFragment
 
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -34,12 +33,8 @@ import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MarkerOptions
-import com.google.firebase.Timestamp
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.database.FirebaseDatabase
-import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.SetOptions
-import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 
 class ChildDashboardFragment : androidx.fragment.app.Fragment(), OnMapReadyCallback {
@@ -68,14 +63,26 @@ class ChildDashboardFragment : androidx.fragment.app.Fragment(), OnMapReadyCallb
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val mapFragment = childFragmentManager.findFragmentById(R.id.map) as SupportMapFragment?
+        Log.d("GPS_TEST", "CHILD DASHBOARD AÇILDI")
+
+        val mapFragment =
+            childFragmentManager.findFragmentById(R.id.map) as SupportMapFragment?
+
+        Log.d("GPS_TEST", "MAP FRAGMENT = $mapFragment")
+
         mapFragment?.getMapAsync(this)
+
+
         registerLauncher()
+
+
+        exitMenu()
     }
 
 
 
     override fun onMapReady(googleMap: GoogleMap) {
+        Log.d("GPS_TEST", "MAP READY")
         mMap = googleMap
 
         locationManager = requireContext().getSystemService(AppCompatActivity.LOCATION_SERVICE) as LocationManager
@@ -125,12 +132,29 @@ class ChildDashboardFragment : androidx.fragment.app.Fragment(), OnMapReadyCallb
     }
 
     private fun startLocationUpdates() {
-        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-            locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 5000, 10f, locationListener)
-            val lastKnownLocation = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
-            if (lastKnownLocation != null) {
-                val lastKnownLatLng = LatLng(lastKnownLocation.latitude, lastKnownLocation.longitude)
-                mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(lastKnownLatLng, 15f))
+        Log.d("GPS_TEST", "START LOCATION CALLED")
+
+        if (ContextCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {val provider = locationManager.getBestProvider(
+            Criteria(),
+            true
+        )
+
+            Log.d("GPS_TEST", "PROVIDER = $provider")
+
+
+            if (provider != null) {
+
+                locationManager.requestLocationUpdates(
+                    provider,
+                    5000,
+                    10f,
+                    locationListener
+                )
+
             }
         }
     }
