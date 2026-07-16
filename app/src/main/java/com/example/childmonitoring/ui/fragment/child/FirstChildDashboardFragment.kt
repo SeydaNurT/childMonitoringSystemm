@@ -1,0 +1,104 @@
+package com.example.childmonitoring.ui.fragment.child
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.constraintlayout.widget.ConstraintLayout
+import com.example.childmonitoring.R
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
+import com.google.android.material.card.MaterialCardView
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+
+class FirstChildDashboardFragment : Fragment() {
+
+    private val db = FirebaseFirestore.getInstance()
+    private val auth = FirebaseAuth.getInstance()
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        return inflater.inflate(R.layout.fragment_first_child_dashboardd, container, false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        setupCards(view)
+        loadUserNameFromFirebase(view)
+    }
+
+    private fun setupCards(root: View) {
+        val cardSos = root.findViewById<MaterialCardView>(R.id.card_sos)
+        val cardLocation = root.findViewById<MaterialCardView>(R.id.card_location)
+        val cardChat = root.findViewById<MaterialCardView>(R.id.card_chat)
+
+        // SOS
+        cardSos.findViewById<FrameLayout>(R.id.icon_container)
+            .setBackgroundResource(R.drawable.child_sos)
+        cardSos.findViewById<TextView>(R.id.tv_card_title).apply {
+            text = getString(R.string.sos_title)
+            setTextColor(ContextCompat.getColor(requireContext(), R.color.sos_end))
+        }
+        cardSos.findViewById<TextView>(R.id.tv_card_desc).text = getString(R.string.sos_desc)
+
+        // Location Card
+        cardLocation.findViewById<FrameLayout>(R.id.icon_container)
+            .setBackgroundResource(R.drawable.child_loc)
+        cardLocation.findViewById<TextView>(R.id.tv_card_title).apply {
+            text = getString(R.string.location_title)
+            setTextColor(ContextCompat.getColor(requireContext(), R.color.location_purple))
+        }
+        cardLocation.findViewById<TextView>(R.id.tv_card_desc).text =
+            getString(R.string.location_desc)
+
+        // Chat
+        cardChat.findViewById<FrameLayout>(R.id.icon_container)
+            .setBackgroundResource(R.drawable.child_chat)
+        cardChat.findViewById<TextView>(R.id.tv_card_title).apply {
+            text = getString(R.string.chat_title)
+            setTextColor(ContextCompat.getColor(requireContext(), R.color.chat_blue))
+        }
+        cardChat.findViewById<TextView>(R.id.tv_card_desc).text =
+            getString(R.string.chat_desc)
+
+        // CLİCK
+        cardSos.setOnClickListener {
+        }
+        cardLocation.setOnClickListener {
+            findNavController().navigate(R.id.actionFirstChildDashboardFragmentToChildDashboardFragment)
+        }
+        cardChat.setOnClickListener {
+        }
+    }
+
+    private fun loadUserNameFromFirebase(root: View) {
+        val tvGreeting = root.findViewById<TextView>(R.id.tv_greeting)
+        val tvPoints = root.findViewById<TextView>(R.id.tv_points)
+        val uid = auth.currentUser?.uid ?: return
+
+        db.collection("users").document(uid)
+            .get()
+            .addOnSuccessListener { doc ->
+                if (!isAdded) return@addOnSuccessListener
+
+                val name = doc.getString("name") ?: "User"
+                val points = doc.getLong("points") ?: 0
+
+                val formattedName = name.replaceFirstChar { it.uppercase() }
+                tvGreeting.text = "${getString(R.string.greeting_prefix)} $formattedName! 👋"
+                tvPoints.text = points.toString()
+            }
+            .addOnFailureListener {
+                if (isAdded) {
+                    tvGreeting.text = "${getString(R.string.greeting_prefix)} User! 👋"
+                }
+            }
+    }
+}
