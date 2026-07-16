@@ -81,7 +81,11 @@
     <fragment
         android:id="@+id/firstChildDashboardFragment"
         android:name="com.example.childmonitoring.ui.fragment.child.FirstChildDashboardFragment"
-        android:label="FirstChildDashboardFragment" />
+        android:label="FirstChildDashboardFragment" >
+        <action
+            android:id="@+id/actionFirstChildDashboardFragmentToChildDashboardFragment"
+            app:destination="@id/childDashboardFragment" />
+    </fragment>
     <fragment
         android:id="@+id/registerFragment"
         android:name="com.example.childmonitoring.ui.fragment.RegisterFragment"
