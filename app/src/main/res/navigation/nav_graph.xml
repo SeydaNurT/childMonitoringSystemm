@@ -45,6 +45,9 @@
         <action
             android:id="@+id/action_childScanQrScreenToFirstChildDashboardFragment"
             app:destination="@id/firstChildDashboardFragment" />
+        <action
+            android:id="@+id/action_childScanQrScreen_to_appUsagePermissionFragment"
+            app:destination="@id/appUsagePermissionFragment" />
     </fragment>
     <fragment
         android:id="@+id/childDashboardFragment"
@@ -65,6 +68,9 @@
         <action
             android:id="@+id/actionParentDashboardFragmentToParentShowLocationFragment"
             app:destination="@id/parentShowLocationFragment" />
+        <action
+            android:id="@+id/action_parentDashboardFragment_to_screenTimeDashboardFragment"
+            app:destination="@id/screenTimeDashboardFragment" />
     </fragment>
     <fragment
         android:id="@+id/parentShowLocationFragment"
@@ -93,6 +99,30 @@
         <action
             android:id="@+id/actionRegisterFragmentToFirstScreenFragment"
             app:destination="@id/FirstScreenFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/appUsagePermissionFragment"
+        android:name="com.example.childmonitoring.ui.fragment.child.AppUsagePermissionFragment"
+        android:label="fragment_app_usage_permission"
+        tools:layout="@layout/fragment_app_usage_permission" />
+    <fragment
+        android:id="@+id/screenTimeDashboardFragment"
+        android:name="com.example.childmonitoring.ui.fragment.parent.ScreenTimeDashboardFragment"
+        android:label="ScreenTimeDashboardFragment"
+        tools:layout="@layout/fragment_screen_time_dashboard" >
+        <argument android:name="childUid" app:argType="string" />
+        <action
+            android:id="@+id/action_screenTimeDashboardFragment_to_setTimeLimitFragment"
+            app:destination="@id/setTimeLimitFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/setTimeLimitFragment"
+        android:name="com.example.childmonitoring.ui.fragment.parent.SetTimeLimitFragment"
+        android:label="SetTimeLimitFragment"
+        tools:layout="@layout/fragment_set_time_limit" >
+    <argument android:name="childUid" app:argType="string" />
+    <argument android:name="packageName" app:argType="string" />
+    <argument android:name="appName" app:argType="string" />
     </fragment>
 
 
