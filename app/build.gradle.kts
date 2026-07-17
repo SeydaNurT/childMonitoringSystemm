@@ -78,13 +78,19 @@ dependencies {
     implementation("com.google.firebase:firebase-database-ktx:20.3.0")
 
 
-    implementation ("com.google.zxing:core:3.5.1")
-    implementation ("com.journeyapps:zxing-android-embedded:4.3.0")
+    implementation("com.google.zxing:core:3.5.1")
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 
     implementation("com.google.mlkit:barcode-scanning:17.3.0")
 
     implementation("androidx.recyclerview:recyclerview:1.3.2")
 
     implementation("androidx.work:work-runtime-ktx:2.9.0")
+
+    implementation("com.google.android.material:material:1.11.0")
+
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0")
+
+
 
 }
