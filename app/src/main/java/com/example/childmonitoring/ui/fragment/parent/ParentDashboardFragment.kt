@@ -27,10 +27,7 @@ class ParentDashboardFragment : BaseFragment() {
 
     private val args: ParentDashboardFragmentArgs by navArgs()
 
-    private val childUid by lazy {
-        args.childUid
-    }
-
+    private val childUid by lazy { args.childUid }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -46,6 +43,8 @@ class ParentDashboardFragment : BaseFragment() {
         (requireActivity() as AppCompatActivity).setSupportActionBar(toolbar)
         val rv = binding.rvDashboard
         binding.rvDashboard.layoutManager = GridLayoutManager(requireContext(), 1)
+
+        Log.d("CHILD_UID", childUid)
 
         setupExitMenu()
         setupRecycler()
@@ -81,11 +80,21 @@ class ParentDashboardFragment : BaseFragment() {
         }
 
     } */
+
      private fun handleDashboardClick(item: DashboardItem) {
         when (item.type) {
             DashboardType.LOCATION -> {
                   val action = ParentDashboardFragmentDirections.actionParentDashboardFragmentToParentShowLocationFragment(childUid)
                 findNavController().navigate(action)
+            }
+            DashboardType.SCREEN_TIME, DashboardType.APP_USAGE -> {
+                val action = ParentDashboardFragmentDirections
+                    .actionParentDashboardFragmentToScreenTimeDashboardFragment(childUid)
+                findNavController().navigate(action)
+            }
+            DashboardType.CALL_LOGS -> {
+            }
+            DashboardType.MESSAGES -> {
             }
 
             else -> {}

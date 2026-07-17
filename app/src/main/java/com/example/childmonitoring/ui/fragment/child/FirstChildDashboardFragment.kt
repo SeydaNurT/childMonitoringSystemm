@@ -6,11 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
-import androidx.constraintlayout.widget.ConstraintLayout
-import com.example.childmonitoring.R
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
+import com.example.childmonitoring.R
+import com.example.childmonitoring.util.PermissionUtils
 import com.google.android.material.card.MaterialCardView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -32,6 +32,11 @@ class FirstChildDashboardFragment : Fragment() {
 
         setupCards(view)
         loadUserNameFromFirebase(view)
+
+        scheduleUsageSync()
+        test()
+
+
     }
 
     private fun setupCards(root: View) {
@@ -101,4 +106,28 @@ class FirstChildDashboardFragment : Fragment() {
                 }
             }
     }
+
+    private fun scheduleUsageSync() {
+        if (!PermissionUtils.hasUsageStatsPermission(requireContext())) {
+            PermissionUtils.requestUsageStatsPermission(requireContext())
+            return
+        }
+
+        val request = androidx.work.PeriodicWorkRequestBuilder<com.example.childmonitoring.service.UsageSyncWorker>(
+            15, java.util.concurrent.TimeUnit.MINUTES
+        ).build()
+
+        androidx.work.WorkManager.getInstance(requireContext())
+            .enqueueUniquePeriodicWork(
+                "usage_sync",
+                androidx.work.ExistingPeriodicWorkPolicy.KEEP,
+                request
+            )
+    }
+
+    fun test(){
+        val testRequest = androidx.work.OneTimeWorkRequestBuilder<com.example.childmonitoring.service.UsageSyncWorker>().build()
+        androidx.work.WorkManager.getInstance(requireContext()).enqueue(testRequest)
+    }
+
 }
