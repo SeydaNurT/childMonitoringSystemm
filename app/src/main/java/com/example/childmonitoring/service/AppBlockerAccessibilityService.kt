@@ -1,99 +1,85 @@
 package com.example.childmonitoring.service
 
 import android.accessibilityservice.AccessibilityService
-import android.content.Intent
-import android.graphics.PixelFormat
-import android.os.Build
-import android.view.LayoutInflater
-import android.view.View
-import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
-import com.example.childmonitoring.R
+import com.example.childmonitoring.data.entitity.ScreenTimeLimit
+import com.example.childmonitoring.data.repository.AppUsageRepository
+import com.example.childmonitoring.data.repository.ScreenTimeLimitRepository
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
 
 class AppBlockerAccessibilityService : AccessibilityService() {
 
-    private var overlayView: View? = null
-    private val db = FirebaseFirestore.getInstance()
-    private val auth = FirebaseAuth.getInstance()
+    private val limitRepository = ScreenTimeLimitRepository()
+    private val usageRepository = AppUsageRepository()
+    private val enforcer = TimeLimitEnforcer()
+    private lateinit var overlayController: OverlayController
 
-    private val limitsCache = mutableMapOf<String, Long>()
-    private val usageCache = mutableMapOf<String, Long>()
+    private var limitsCache: Map<String, ScreenTimeLimit> = emptyMap()
+    private var usageCache: Map<String, Long> = emptyMap()
+
+    private val exemptPackages = setOf(
+        "com.example.childmonitoring",
+        "com.android.settings",
+        "com.android.systemui"
+    )
 
     override fun onServiceConnected() {
         super.onServiceConnected()
-        loadLimitsFromFirestore()
-    }
+        overlayController = OverlayController(applicationContext)
 
-    private fun loadLimitsFromFirestore() {
-        val childUid = auth.currentUser?.uid ?: return
-        db.collection("users").document(childUid)
-            .collection("screenTimeLimits")
-            .addSnapshotListener { snapshot, _ ->
-                snapshot?.documents?.forEach { doc ->
-                    val pkg = doc.getString("packageName") ?: return@forEach
-                    val limit = doc.getLong("dailyLimitMinutes") ?: return@forEach
-                    val enabled = doc.getBoolean("isEnabled") ?: true
-                    if (enabled) limitsCache[pkg] = limit else limitsCache.remove(pkg)
-                }
-            }
+        val childUid = FirebaseAuth.getInstance().currentUser?.uid ?: return
 
-        db.collection("users").document(childUid)
-            .collection("appUsage")
-            .addSnapshotListener { snapshot, _ ->
-                snapshot?.documents?.forEach { doc ->
-                    val pkg = doc.getString("packageName") ?: return@forEach
-                    val used = doc.getLong("usageMinutesToday") ?: 0
-                    usageCache[pkg] = used
-                }
-            }
+        limitRepository.startListening(childUid) { limits ->
+            limitsCache = limits
+        }
+        usageRepository.startListening(childUid) { usage ->
+            usageCache = usage
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
 
         val packageName = event.packageName?.toString() ?: return
-        val limit = limitsCache[packageName] ?: return
-        val used = usageCache[packageName] ?: 0
+        if (packageName in exemptPackages) {
+            overlayController.hide()
+            return
+        }
 
-        if (used >= limit) {
-            showBlockOverlay()
-        } else {
-            removeBlockOverlay()
+        val limit = limitsCache[packageName]
+        if (limit == null) {
+            overlayController.hide()
+            return
+        }
+
+        val usedMinutes = usageCache[packageName] ?: 0
+        val result = enforcer.evaluate(limit, usedMinutes)
+
+        when (result) {
+            is EnforcementResult.Allowed -> overlayController.hide()
+
+            is EnforcementResult.BlockedDailyLimitReached -> overlayController.show(
+                "Daily limit reached for ${limit.appName}.\nTry again tomorrow."
+            )
+
+            is EnforcementResult.BlockedOutsideWindow -> overlayController.show(
+                "${limit.appName} is only allowed between " +
+                        "%02d:%02d and %02d:%02d.".format(
+                            limit.allowedStartHour, limit.allowedStartMinute,
+                            limit.allowedEndHour, limit.allowedEndMinute
+                        )
+            )
         }
     }
 
-    private fun showBlockOverlay() {
-        if (overlayView != null) return
-
-        val windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
-        val inflater = LayoutInflater.from(this)
-        overlayView = inflater.inflate(R.layout.overlay_time_limit_reached, null)
-
-        val layoutFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-        else
-            WindowManager.LayoutParams.TYPE_SYSTEM_ALERT
-
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT,
-            layoutFlag,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-            PixelFormat.TRANSLUCENT
-        )
-
-        windowManager.addView(overlayView, params)
+    override fun onInterrupt() {
+        overlayController.hide()
     }
 
-    private fun removeBlockOverlay() {
-        val windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
-        overlayView?.let {
-            windowManager.removeView(it)
-            overlayView = null
-        }
+    override fun onDestroy() {
+        super.onDestroy()
+        limitRepository.stopListening()
+        usageRepository.stopListening()
+        overlayController.hide()
     }
-
-    override fun onInterrupt() {}
 }

@@ -14,6 +14,8 @@
     <string name="chat_title">CHAT</string>
     <string name="chat_desc">Talk to your family and stay in touch.</string>
 
+    <string name="accessibility_service_description">Used to detect which app is currently open, so parental screen time limits can be enforced.</string>
+
     <string-array name="gender_array">
         <item>Select gender</item>
         <item>Female</item>

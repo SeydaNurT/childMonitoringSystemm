@@ -3,14 +3,12 @@ package com.example.childmonitoring.util
 import android.app.AppOpsManager
 import android.content.Context
 import android.content.Intent
-import android.os.Build
+import android.net.Uri
 import android.os.Process
 import android.provider.Settings
-import androidx.annotation.RequiresApi
 
 object PermissionUtils {
 
-    @RequiresApi(Build.VERSION_CODES.Q)
     fun hasUsageStatsPermission(context: Context): Boolean {
         val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
         val mode = appOps.unsafeCheckOpNoThrow(
@@ -22,8 +20,7 @@ object PermissionUtils {
     }
 
     fun requestUsageStatsPermission(context: Context) {
-        val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
-        context.startActivity(intent)
+        context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
     }
 
     fun hasAccessibilityPermission(context: Context, serviceClass: Class<*>): Boolean {
@@ -36,5 +33,17 @@ object PermissionUtils {
 
     fun requestAccessibilityPermission(context: Context) {
         context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+    }
+
+    fun hasOverlayPermission(context: Context): Boolean {
+        return Settings.canDrawOverlays(context)
+    }
+
+    fun requestOverlayPermission(context: Context) {
+        val intent = Intent(
+            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+            Uri.parse("package:${context.packageName}")
+        )
+        context.startActivity(intent)
     }
 }
