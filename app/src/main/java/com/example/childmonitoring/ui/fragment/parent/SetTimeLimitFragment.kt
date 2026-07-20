@@ -9,10 +9,9 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
-import com.example.childmonitoring.data.entitity.ScreenTimeLimit
 import com.example.childmonitoring.databinding.FragmentSetTimeLimitBinding
 import com.example.childmonitoring.ui.viewmodel.SaveResult
-import com.example.childmonitoring.ui.viewmodel.SetTimeLimitViewModel
+import com.example.childmonitoring.ui.viewmodel.SetLimitViewModel
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 
@@ -22,7 +21,7 @@ class SetTimeLimitFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val args: SetTimeLimitFragmentArgs by navArgs()
-    private val viewModel: SetTimeLimitViewModel by viewModels()
+    private val viewModel: SetLimitViewModel by viewModels()
 
     private var startHour = 9
     private var startMinute = 0
@@ -48,12 +47,24 @@ class SetTimeLimitFragment : Fragment() {
         binding.btnSaveLimit.setOnClickListener { onSaveClicked() }
 
         observeViewModel()
-        viewModel.loadExistingLimit(args.childUid, args.packageName)
+        viewModel.loadLimit(args.childUid, args.packageName)
     }
 
     private fun observeViewModel() {
-        viewModel.existingLimit.observe(viewLifecycleOwner) { limit ->
-            limit?.let { populateFields(it) }
+        viewModel.limit.observe(viewLifecycleOwner) { limit ->
+            limit?.let {
+                binding.etLimitMinutes.setText(it.dailyLimitMinutes.toString())
+            }
+        }
+
+        viewModel.timeRange.observe(viewLifecycleOwner) { range ->
+            range?.let {
+                startHour = it.startHour
+                startMinute = it.startMinute
+                endHour = it.endHour
+                endMinute = it.endMinute
+                updateTimeButtons()
+            }
         }
 
         viewModel.saveResult.observe(viewLifecycleOwner) { result ->
@@ -72,15 +83,6 @@ class SetTimeLimitFragment : Fragment() {
                 }
             }
         }
-    }
-
-    private fun populateFields(limit: ScreenTimeLimit) {
-        binding.etLimitMinutes.setText(limit.dailyLimitMinutes.toString())
-        startHour = limit.allowedStartHour
-        startMinute = limit.allowedStartMinute
-        endHour = limit.allowedEndHour
-        endMinute = limit.allowedEndMinute
-        updateTimeButtons()
     }
 
     private fun showTimePicker(isStart: Boolean) {
@@ -118,10 +120,9 @@ class SetTimeLimitFragment : Fragment() {
     }
 
     private fun onSaveClicked() {
-        val minutesText = binding.etLimitMinutes.text.toString()
-        val minutes = minutesText.toLongOrNull()
+        val minutes = binding.etLimitMinutes.text.toString().toLongOrNull()
 
-        viewModel.saveLimit(
+        viewModel.save(
             childUid = args.childUid,
             packageName = args.packageName,
             appName = args.appName,
