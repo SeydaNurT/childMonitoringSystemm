@@ -1,4 +1,4 @@
-package com.example.childmonitoring.ui.fragment.parent
+/*package com.example.childmonitoring.ui.fragment.parent
 
 import android.os.Bundle
 import android.util.Log
@@ -83,3 +83,5 @@ class ScreenTimeDashboardFragment : Fragment() {
         _binding = null
     }
 }
+
+ */
