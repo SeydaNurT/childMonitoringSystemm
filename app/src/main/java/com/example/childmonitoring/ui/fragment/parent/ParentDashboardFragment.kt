@@ -103,7 +103,7 @@ class ParentDashboardFragment : BaseFragment() {
             }
             DashboardType.SCREEN_TIME, DashboardType.APP_USAGE -> {
                 val action = ParentDashboardFragmentDirections
-                    .actionParentDashboardFragmentToScreenTimeDashboardFragment(childUid)
+                    .actionParentDashboardFragmentToScreenTimeTabFragment(childUid)  // eski action yerine
                 findNavController().navigate(action)
             }
             DashboardType.SAFE_ZONE -> {
