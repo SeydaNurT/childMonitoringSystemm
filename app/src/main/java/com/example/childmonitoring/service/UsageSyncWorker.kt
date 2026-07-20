@@ -3,11 +3,13 @@ package com.example.childmonitoring.service
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.example.childmonitoring.data.entitity.DailyAppUsage
+import com.example.childmonitoring.data.repository.ScreenTimeRepository
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.SetOptions
 import java.util.Calendar
 
 class UsageSyncWorker(
@@ -15,6 +17,9 @@ class UsageSyncWorker(
     params: WorkerParameters
 ) : CoroutineWorker(context, params) {
 
+    private val repository = ScreenTimeRepository()
+
+    @RequiresApi(Build.VERSION_CODES.Q)
     override suspend fun doWork(): Result {
         val childUid = FirebaseAuth.getInstance().currentUser?.uid ?: return Result.failure()
 
@@ -25,6 +30,7 @@ class UsageSyncWorker(
             set(Calendar.HOUR_OF_DAY, 0)
             set(Calendar.MINUTE, 0)
             set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
         }
         val startTime = calendar.timeInMillis
         val endTime = System.currentTimeMillis()
@@ -35,7 +41,6 @@ class UsageSyncWorker(
 
         if (usageStatsList.isNullOrEmpty()) return Result.success()
 
-        val db = FirebaseFirestore.getInstance()
         val pm = applicationContext.packageManager
 
         usageStatsList
@@ -48,23 +53,22 @@ class UsageSyncWorker(
                     stats.packageName
                 }
 
-                val usageData = mapOf(
-                    "packageName" to stats.packageName,
-                    "appName" to appName,
-                    "usageMinutesToday" to (stats.totalTimeInForeground / 60000),
-                    "lastUsedTimestamp" to stats.lastTimeUsed
+                val usage = DailyAppUsage(
+                    packageName = stats.packageName,
+                    appName = appName,
+                    usageMinutes = stats.totalTimeInForeground / 60000,
+                    launchCount = stats.totalTimeVisible.let { 0L },
+                    firstUsed = stats.firstTimeStamp,
+                    lastUsed = stats.lastTimeUsed
                 )
 
-                db.collection("users").document(childUid)
-                    .collection("appUsage").document(stats.packageName)
-                    .set(usageData, SetOptions.merge()) .addOnSuccessListener {
-                        android.util.Log.d("USAGE_SYNC", "Yazıldı: ${stats.packageName}")
-                    }
-                    .addOnFailureListener {
-                        android.util.Log.e("USAGE_SYNC", "HATA: ${it.message}")
-                    }
+                repository.saveUsage(childUid, usage)
             }
 
         return Result.success()
+    }
+
+    companion object {
+        const val WORK_NAME = "usage_sync_work"
     }
 }
