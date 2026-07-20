@@ -15,15 +15,15 @@ class SafeZoneAlertViewModel : ViewModel() {
     private val _alerts = MutableLiveData<List<SafeZoneAlert>>(emptyList())
     val alerts: LiveData<List<SafeZoneAlert>> = _alerts
 
-    fun startListening(childUid: String) {
+    fun startListening(parentUid: String) {
         registration?.remove()
-        registration = repository.listenAlerts(childUid) { list ->
+        registration = repository.listenAlerts(parentUid) { list ->
             _alerts.value = list
         }
     }
 
-    fun markAsRead(childUid: String, alertId: String) {
-        repository.markAlertAsRead(childUid, alertId)
+    fun markAsRead(parentUid: String, alertId: String) {
+        repository.markAlertAsRead(parentUid, alertId)
     }
 
     override fun onCleared() {
