@@ -71,6 +71,9 @@
         <action
             android:id="@+id/action_parentDashboardFragment_to_screenTimeDashboardFragment"
             app:destination="@id/screenTimeDashboardFragment" />
+        <action
+            android:id="@+id/actionParentDashboardFragmentToSafeZoneListFragment"
+            app:destination="@id/safeZoneListFragment" />
     </fragment>
     <fragment
         android:id="@+id/parentShowLocationFragment"
@@ -124,6 +127,37 @@
     <argument android:name="packageName" app:argType="string" />
     <argument android:name="appName" app:argType="string" />
     </fragment>
+    <fragment
+        android:id="@+id/safeZoneListFragment"
+        android:name="com.example.childmonitoring.ui.fragment.parent.SafeZoneListFragment"
+        android:label="SafeZoneListFragment">
+        <argument android:name="childUid" app:argType="string" />
+        <action
+            android:id="@+id/actionSafeZoneListFragmentToSafeZoneFragment"
+            app:destination="@id/safeZoneFragment" />
+        <action
+            android:id="@+id/actionSafeZoneListFragmentToSafeZoneAlertFragment"
+            app:destination="@id/safeZoneAlertFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/safeZoneFragment"
+        android:name="com.example.childmonitoring.ui.fragment.parent.SafeZoneFragment"
+        android:label="SafeZoneFragment">
+        <argument android:name="childUid" app:argType="string" />
+        <argument
+            android:name="zoneId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/safeZoneAlertFragment"
+        android:name="com.example.childmonitoring.ui.fragment.parent.SafeZoneAlertFragment"
+        android:label="SafeZoneAlertFragment">
+        <argument android:name="childUid" app:argType="string" />
+    </fragment>
+
 
 
 </navigation>
