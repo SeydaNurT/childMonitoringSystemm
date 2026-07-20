@@ -24,6 +24,7 @@ class AppUsagePermissionFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         updateUi()
+        checkOverlayPermission()
 
         binding.btnGrantUsageAccess.setOnClickListener {
             PermissionUtils.requestUsageStatsPermission(requireContext())
@@ -31,11 +32,19 @@ class AppUsagePermissionFragment : Fragment() {
         binding.btnGrantAccessibility.setOnClickListener {
             PermissionUtils.requestAccessibilityPermission(requireContext())
         }
+
     }
 
     override fun onResume() {
         super.onResume()
-        updateUi() // when user give permission
+        updateUi()
+        checkOverlayPermission()
+    }
+
+    private fun checkOverlayPermission() {
+        if (!PermissionUtils.hasOverlayPermission(requireContext())) {
+            PermissionUtils.requestOverlayPermission(requireContext())
+        }
     }
 
     private fun updateUi() {
