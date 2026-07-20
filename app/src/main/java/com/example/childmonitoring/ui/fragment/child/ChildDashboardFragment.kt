@@ -150,8 +150,8 @@ class ChildDashboardFragment : androidx.fragment.app.Fragment(), OnMapReadyCallb
 
                 locationManager.requestLocationUpdates(
                     provider,
-                    5000,
-                    10f,
+                    100,
+                    0f,
                     locationListener
                 )
 

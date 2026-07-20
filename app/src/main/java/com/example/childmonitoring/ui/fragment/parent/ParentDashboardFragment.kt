@@ -18,6 +18,10 @@ import com.example.childmonitoring.databinding.FragmentParentDashboardBinding
 import com.example.childmonitoring.ui.adapter.ParentDashboardAdapter
 import com.example.childmonitoring.ui.base.BaseFragment
 import com.example.childmonitoring.ui.viewmodel.ParentDashboardViewModel
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.content.ContextCompat
 
 class ParentDashboardFragment : BaseFragment() {
     private var _binding: FragmentParentDashboardBinding? = null
@@ -49,15 +53,25 @@ class ParentDashboardFragment : BaseFragment() {
         setupExitMenu()
         setupRecycler()
         autoNavigateIfConnected()
-    }
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1001)
+            }
+        }
+
+    }
 
     private fun setupRecycler(){
         val dashboardList = listOf(
             DashboardItem("Location", "See where your child is right now", R.drawable.location2, DashboardType.LOCATION),
-        DashboardItem("Call Logs", "Review recent calls", R.drawable.calllogs2, DashboardType.CALL_LOGS),
-        DashboardItem("Messages", "Check message activity", R.drawable.chat, DashboardType.MESSAGES),
-        DashboardItem("Screen Time", "Track daily usage", R.drawable.screentime2, DashboardType.SCREEN_TIME)
+            DashboardItem("Call Logs", "Review recent calls", R.drawable.calllogs2, DashboardType.CALL_LOGS),
+            DashboardItem("Messages", "Check message activity", R.drawable.chat, DashboardType.MESSAGES),
+            DashboardItem("Screen Time", "Track daily usage", R.drawable.screentime2, DashboardType.SCREEN_TIME),
+            DashboardItem("Safe Zones", "Manage safe areas and alerts", R.drawable.safe_zone, DashboardType.SAFE_ZONE)
+
         )
 
 
@@ -92,6 +106,11 @@ class ParentDashboardFragment : BaseFragment() {
                     .actionParentDashboardFragmentToScreenTimeDashboardFragment(childUid)
                 findNavController().navigate(action)
             }
+            DashboardType.SAFE_ZONE -> {
+                val action = ParentDashboardFragmentDirections
+                    .actionParentDashboardFragmentToSafeZoneListFragment(childUid)
+                findNavController().navigate(action)
+            }
             DashboardType.CALL_LOGS -> {
             }
             DashboardType.MESSAGES -> {
@@ -105,10 +124,7 @@ class ParentDashboardFragment : BaseFragment() {
         /*when child loc came  */
         viewModel.childLocation.observe(viewLifecycleOwner) { location ->
             if (location != null) {
-                // enter dashboard
-                /* val action = ParentDashboardFragmentDirections
-                    .action..(childUserId = childUid)
-                findNavController().navigate(action) */
+                // enter dashboard navigation
             }
         }
     }

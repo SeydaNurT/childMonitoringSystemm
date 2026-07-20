@@ -1,5 +1,6 @@
 package com.example.childmonitoring.ui.fragment.child
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -10,15 +11,19 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.example.childmonitoring.R
+import com.example.childmonitoring.service.SafeZoneForegroundService
 import com.example.childmonitoring.util.PermissionUtils
 import com.google.android.material.card.MaterialCardView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.example.childmonitoring.service.SafeZoneMonitor
 
 class FirstChildDashboardFragment : Fragment() {
 
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
+    private var safeZoneMonitor: SafeZoneMonitor? = null
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -36,7 +41,13 @@ class FirstChildDashboardFragment : Fragment() {
         scheduleUsageSync()
         test()
 
+        startSafeZoneMonitoringService()
 
+        val uid = auth.currentUser?.uid
+        if (uid != null) {
+            safeZoneMonitor = SafeZoneMonitor(uid).also { it.start() }
+
+        }
     }
 
     private fun setupCards(root: View) {
@@ -53,6 +64,10 @@ class FirstChildDashboardFragment : Fragment() {
         }
         cardSos.findViewById<TextView>(R.id.tv_card_desc).text = getString(R.string.sos_desc)
 
+        cardSos.setOnClickListener {
+            //
+        }
+
         // Location Card
         cardLocation.findViewById<FrameLayout>(R.id.icon_container)
             .setBackgroundResource(R.drawable.child_loc)
@@ -60,8 +75,13 @@ class FirstChildDashboardFragment : Fragment() {
             text = getString(R.string.location_title)
             setTextColor(ContextCompat.getColor(requireContext(), R.color.location_purple))
         }
+
         cardLocation.findViewById<TextView>(R.id.tv_card_desc).text =
             getString(R.string.location_desc)
+
+        cardLocation.setOnClickListener {
+            findNavController().navigate(R.id.actionFirstChildDashboardFragmentToChildDashboardFragment)
+        }
 
         // Chat
         cardChat.findViewById<FrameLayout>(R.id.icon_container)
@@ -70,17 +90,14 @@ class FirstChildDashboardFragment : Fragment() {
             text = getString(R.string.chat_title)
             setTextColor(ContextCompat.getColor(requireContext(), R.color.chat_blue))
         }
+
         cardChat.findViewById<TextView>(R.id.tv_card_desc).text =
             getString(R.string.chat_desc)
 
-        // CLİCK
-        cardSos.setOnClickListener {
-        }
-        cardLocation.setOnClickListener {
-            findNavController().navigate(R.id.actionFirstChildDashboardFragmentToChildDashboardFragment)
-        }
         cardChat.setOnClickListener {
+            //
         }
+
     }
 
     private fun loadUserNameFromFirebase(root: View) {
@@ -128,6 +145,15 @@ class FirstChildDashboardFragment : Fragment() {
     fun test(){
         val testRequest = androidx.work.OneTimeWorkRequestBuilder<com.example.childmonitoring.service.UsageSyncWorker>().build()
         androidx.work.WorkManager.getInstance(requireContext()).enqueue(testRequest)
+    }
+
+    private fun startSafeZoneMonitoringService() {
+        val intent = Intent(requireContext(), SafeZoneForegroundService::class.java)
+        ContextCompat.startForegroundService(requireContext(), intent)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
     }
 
 }
