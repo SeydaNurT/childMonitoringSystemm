@@ -3,8 +3,11 @@ package com.example.childmonitoring.ui.viewmodel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.childmonitoring.data.entitity.ScreenTimeLimit
+import com.example.childmonitoring.data.entitity.TimeRange
 import com.example.childmonitoring.data.repository.ScreenTimeRepository
+import kotlinx.coroutines.launch
 
 sealed class SaveResult {
     object Idle : SaveResult()
@@ -12,26 +15,27 @@ sealed class SaveResult {
     data class Error(val message: String) : SaveResult()
 }
 
-class SetTimeLimitViewModel : ViewModel() {
+class SetLimitViewModel : ViewModel() {
 
     private val repository = ScreenTimeRepository()
 
-    private val _existingLimit = MutableLiveData<ScreenTimeLimit?>()
-    val existingLimit: LiveData<ScreenTimeLimit?> = _existingLimit
+    private val _limit = MutableLiveData<ScreenTimeLimit?>()
+    val limit: LiveData<ScreenTimeLimit?> = _limit
+
+    private val _timeRange = MutableLiveData<TimeRange?>()
+    val timeRange: LiveData<TimeRange?> = _timeRange
 
     private val _saveResult = MutableLiveData<SaveResult>(SaveResult.Idle)
     val saveResult: LiveData<SaveResult> = _saveResult
 
-    fun loadExistingLimit(childUid: String, packageName: String) {
-        repository.getLimit(
-            childUid = childUid,
-            packageName = packageName,
-            onSuccess = { limit -> _existingLimit.value = limit },
-            onFailure = { _existingLimit.value = null }
-        )
+    fun loadLimit(childUid: String, packageName: String) {
+        viewModelScope.launch {
+            _limit.value = repository.getDailyLimit(childUid, packageName)
+            _timeRange.value = repository.getTimeRange(childUid, packageName)
+        }
     }
 
-    fun saveLimit(
+    fun save(
         childUid: String,
         packageName: String,
         appName: String,
@@ -48,29 +52,40 @@ class SetTimeLimitViewModel : ViewModel() {
 
         val startTotalMinutes = startHour * 60 + startMinute
         val endTotalMinutes = endHour * 60 + endMinute
-
         if (startTotalMinutes >= endTotalMinutes) {
             _saveResult.value = SaveResult.Error("Start time must be before end time")
             return
         }
 
-        val limit = ScreenTimeLimit(
-            packageName = packageName,
-            appName = appName,
-            dailyLimitMinutes = dailyLimitMinutes,
-            allowedStartHour = startHour,
-            allowedStartMinute = startMinute,
-            allowedEndHour = endHour,
-            allowedEndMinute = endMinute,
-            isEnabled = true
-        )
+        viewModelScope.launch {
+            val limitOk = repository.saveDailyLimit(
+                childUid,
+                ScreenTimeLimit(
+                    packageName = packageName,
+                    appName = appName,
+                    dailyLimitMinutes = dailyLimitMinutes,
+                    isEnabled = true
+                )
+            )
+            val rangeOk = repository.saveTimeRange(
+                childUid,
+                TimeRange(
+                    packageName = packageName,
+                    appName = appName,
+                    startHour = startHour,
+                    startMinute = startMinute,
+                    endHour = endHour,
+                    endMinute = endMinute,
+                    enabled = true
+                )
+            )
 
-        repository.saveLimit(
-            childUid = childUid,
-            limit = limit,
-            onSuccess = { _saveResult.value = SaveResult.Success },
-            onFailure = { _saveResult.value = SaveResult.Error(it.message ?: "Unknown error") }
-        )
+            _saveResult.value = if (limitOk && rangeOk) {
+                SaveResult.Success
+            } else {
+                SaveResult.Error("Failed to save")
+            }
+        }
     }
 
     fun resetSaveResult() {
