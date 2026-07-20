@@ -18,6 +18,12 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.example.childmonitoring.service.SafeZoneMonitor
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import java.util.Calendar
+import java.util.concurrent.TimeUnit
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.ExistingPeriodicWorkPolicy
+import com.example.childmonitoring.service.MidnightRolloverWorker
 
 class FirstChildDashboardFragment : Fragment() {
 
@@ -56,6 +62,7 @@ class FirstChildDashboardFragment : Fragment() {
         loadUserNameFromFirebase(view)
 
         scheduleUsageSync()
+        scheduleMidnightRollover()
         test()
 
         startSafeZoneMonitoringService()
@@ -168,6 +175,29 @@ class FirstChildDashboardFragment : Fragment() {
     private fun startSafeZoneMonitoringService() {
         val intent = Intent(requireContext(), SafeZoneForegroundService::class.java)
         ContextCompat.startForegroundService(requireContext(), intent)
+    }
+
+    private fun scheduleMidnightRollover() {
+        val now = Calendar.getInstance()
+        val nextMidnight = Calendar.getInstance().apply {
+            add(Calendar.DAY_OF_YEAR, 1)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val initialDelay = nextMidnight.timeInMillis - now.timeInMillis
+
+        val request = PeriodicWorkRequestBuilder<MidnightRolloverWorker>(24, TimeUnit.HOURS)
+            .setInitialDelay(initialDelay, TimeUnit.MILLISECONDS)
+            .build()
+
+        WorkManager.getInstance(requireContext())
+            .enqueueUniquePeriodicWork(
+                MidnightRolloverWorker.WORK_NAME,
+                ExistingPeriodicWorkPolicy.KEEP,
+                request
+            )
     }
 
     override fun onDestroyView() {
