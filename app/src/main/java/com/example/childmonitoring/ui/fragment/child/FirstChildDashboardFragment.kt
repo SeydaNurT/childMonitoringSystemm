@@ -17,6 +17,7 @@ import com.google.android.material.card.MaterialCardView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.example.childmonitoring.service.SafeZoneMonitor
+import com.google.android.material.bottomnavigation.BottomNavigationView
 
 class FirstChildDashboardFragment : Fragment() {
 
@@ -34,6 +35,22 @@ class FirstChildDashboardFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val bottomNav = view.findViewById<BottomNavigationView>(R.id.bottom_nav)
+
+        bottomNav.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+
+                R.id.nav_profile -> {
+                    findNavController().navigate(
+                        R.id.actionFirstChildDashboardFragmentToChildProfileFragment
+                    )
+                    true
+                }
+
+                else -> false
+            }
+        }
 
         setupCards(view)
         loadUserNameFromFirebase(view)
@@ -97,6 +114,7 @@ class FirstChildDashboardFragment : Fragment() {
         cardChat.setOnClickListener {
             //
         }
+
 
     }
 

@@ -94,6 +94,9 @@
         <action
             android:id="@+id/actionFirstChildDashboardFragmentToChildDashboardFragment"
             app:destination="@id/childDashboardFragment" />
+        <action
+            android:id="@+id/actionFirstChildDashboardFragmentToChildProfileFragment"
+            app:destination="@id/childProfileFragment" />
     </fragment>
     <fragment
         android:id="@+id/registerFragment"
@@ -157,7 +160,11 @@
         android:label="SafeZoneAlertFragment">
         <argument android:name="childUid" app:argType="string" />
     </fragment>
-
+    <fragment
+        android:id="@+id/childProfileFragment"
+        android:name="com.example.childmonitoring.ui.fragment.child.ChildProfileFragment"
+        android:label="fragment_child_profile"
+        tools:layout="@layout/fragment_child_profile" />
 
 
 </navigation>

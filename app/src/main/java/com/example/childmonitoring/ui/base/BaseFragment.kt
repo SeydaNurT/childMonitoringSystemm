@@ -30,7 +30,7 @@ abstract class BaseFragment : Fragment() {
                 menuInflater.inflate(R.menu.main_menu, menu)
 
                 // Exit
-                menu.findItem(R.id.menu_show_map)?.isVisible = true
+                menu.findItem(R.id.menu_show_map)?.isVisible = false
             }
 
             override fun onMenuItemSelected(item: MenuItem): Boolean {
