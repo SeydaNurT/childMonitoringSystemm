@@ -270,7 +270,7 @@ class ScreenTimeRepository {
             }
     }
     fun isWithinAllowedRange(range: TimeRange, calendar: Calendar = Calendar.getInstance()): Boolean {
-        if (!range.enabled) return true 
+        if (!range.enabled) return true
 
         val today = calendar.get(Calendar.DAY_OF_WEEK)
         if (today !in range.daysOfWeek) return true
