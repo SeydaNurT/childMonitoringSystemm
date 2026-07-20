@@ -22,6 +22,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import com.google.android.material.bottomnavigation.BottomNavigationView
 
 class ParentDashboardFragment : BaseFragment() {
     private var _binding: FragmentParentDashboardBinding? = null
@@ -62,13 +63,28 @@ class ParentDashboardFragment : BaseFragment() {
             }
         }
 
+        val bottomNav = view.findViewById<BottomNavigationView>(R.id.bottom_nav)
+        bottomNav.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+
+                R.id.nav_bell -> {
+                    findNavController().navigate(
+                        R.id.actionParentDashboardFragmentTSafeZoneAlertFragment
+                    )
+                    true
+                }
+
+                else -> false
+            }
+        }
+
     }
 
     private fun setupRecycler(){
         val dashboardList = listOf(
             DashboardItem("Location", "See where your child is right now", R.drawable.location2, DashboardType.LOCATION),
             DashboardItem("Call Logs", "Review recent calls", R.drawable.calllogs2, DashboardType.CALL_LOGS),
-            DashboardItem("Messages", "Check message activity", R.drawable.chat, DashboardType.MESSAGES),
+            DashboardItem("Chat", "Talk to your child", R.drawable.chat, DashboardType.MESSAGES),
             DashboardItem("Screen Time", "Track daily usage", R.drawable.screentime2, DashboardType.SCREEN_TIME),
             DashboardItem("Safe Zones", "Manage safe areas and alerts", R.drawable.safe_zone, DashboardType.SAFE_ZONE)
 
