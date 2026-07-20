@@ -1,11 +1,13 @@
 package com.example.childmonitoring.ui.fragment.parent
 
+import android.Manifest
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
@@ -78,8 +80,9 @@ class SafeZoneAlertFragment : Fragment() {
         }
     }
 
+    @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
     private fun showExitAlert(alert: SafeZoneAlert) {
-        val message = "\u26A0\uFE0F Left ${alert.zoneName} Safe Zone"
+        val message = " Child Left ${alert.zoneName} Safe Zone"
 
         Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
 
