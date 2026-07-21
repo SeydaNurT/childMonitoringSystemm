@@ -103,6 +103,9 @@
         <action
             android:id="@+id/actionFirstChildDashboardFragmentToChildProfileFragment"
             app:destination="@id/childProfileFragment" />
+        <action
+            android:id="@+id/actionFirstChildDashboardFragmentToEmergencySosFragment"
+            app:destination="@id/emergencySosFragment" />
     </fragment>
 
     <fragment
@@ -177,6 +180,11 @@
             android:id="@+id/actionScreenTimeTabFragmentToSetTimeLimitFragment"
             app:destination="@id/setTimeLimitFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/emergencySosFragment"
+        android:name="com.example.childmonitoring.ui.fragment.child.EmergencySosFragment"
+        android:label="EmergencySosFragment" />
 
 
 
