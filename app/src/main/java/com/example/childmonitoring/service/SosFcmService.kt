@@ -1,16 +1,20 @@
 package com.example.childmonitoring.service
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.app.Person
+import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.navigation.NavDeepLinkBuilder
 import com.example.childmonitoring.R
-import com.example.childmonitoring.activity.EmergencyAlertActivity
 import com.example.childmonitoring.data.repository.FcmTokenRepository
+import com.example.childmonitoring.activity.EmergencyAlertActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
@@ -33,22 +37,48 @@ class SosFcmService : FirebaseMessagingService() {
 
     override fun onNewToken(token: String) {
         super.onNewToken(token)
-        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        android.util.Log.d("TOKEN_DEBUG", "onNewToken fired: ${token.take(12)}...")
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+        if (uid == null) {
+            android.util.Log.e(
+                "TOKEN_DEBUG",
+                "onNewToken: no logged in user, token NOT saved here. " +
+                        "Relying on syncCurrentToken() from dashboard to capture it later."
+            )
+            return
+        }
         scope.launch { tokenRepository.saveToken(uid, token) }
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
+        android.util.Log.d(
+            "FCM_DEBUG",
+            "onMessageReceived | data=${message.data} from=${message.from} messageId=${message.messageId}"
+        )
 
-        when (message.data["type"]) {
+        val type = message.data["type"]
+        if (type == null) {
+            android.util.Log.e("FCM_DEBUG", "onMessageReceived: 'type' field missing in payload, dropping message")
+            return
+        }
+
+        when (type) {
             "SOS_ALERT" -> handleSosAlert(message)
             "CHAT_MESSAGE" -> handleChatMessage(message)
+            else -> android.util.Log.e("FCM_DEBUG", "onMessageReceived: unknown type=$type")
         }
     }
 
     private fun handleSosAlert(message: RemoteMessage) {
-        val alertId = message.data["alertId"] ?: return
+        val alertId = message.data["alertId"]
         val childName = message.data["childName"] ?: "Your child"
+        android.util.Log.d("SOS_DEBUG", "handleSosAlert | alertId=$alertId childName=$childName")
+
+        if (alertId == null) {
+            android.util.Log.e("SOS_DEBUG", "handleSosAlert: alertId missing, cannot show notification")
+            return
+        }
         showEmergencyNotification(alertId, childName)
     }
 
@@ -79,8 +109,7 @@ class SosFcmService : FirebaseMessagingService() {
             .setContentIntent(fullScreenPendingIntent)
             .build()
 
-        val manager = getSystemService(NotificationManager::class.java)
-        manager.notify(SOS_NOTIFICATION_ID, notification)
+        postNotification(SOS_NOTIFICATION_ID, notification, "SOS_DEBUG")
         startActivity(fullScreenIntent)
     }
 
@@ -95,15 +124,26 @@ class SosFcmService : FirebaseMessagingService() {
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
             }
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+            android.util.Log.d("NOTIFICATION_DEBUG", "SOS channel ensured: $SOS_CHANNEL_ID")
         }
     }
 
     private fun handleChatMessage(message: RemoteMessage) {
-        val chatId = message.data["chatId"] ?: return
-        val parentUid = message.data["parentUid"] ?: return
-        val childUid = message.data["childUid"] ?: return
+        val chatId = message.data["chatId"]
+        val parentUid = message.data["parentUid"]
+        val childUid = message.data["childUid"]
         val senderName = message.data["senderName"] ?: "New message"
         val text = message.data["text"] ?: ""
+
+        android.util.Log.d(
+            "CHAT_NOTIFICATION",
+            "handleChatMessage | chatId=$chatId parentUid=$parentUid childUid=$childUid sender=$senderName"
+        )
+
+        if (chatId == null || parentUid == null || childUid == null) {
+            android.util.Log.e("CHAT_NOTIFICATION", "handleChatMessage: missing required fields, dropping")
+            return
+        }
 
         showChatNotification(chatId, parentUid, childUid, senderName, text)
     }
@@ -117,35 +157,35 @@ class SosFcmService : FirebaseMessagingService() {
     ) {
         createChatChannelIfNeeded()
 
-        val pendingIntent = NavDeepLinkBuilder(this)
-            .setGraph(R.navigation.nav_graph)
-            .setDestination(R.id.chatFragment)
-            .setArguments(
-                bundleOf(
-                    "parentUid" to parentUid,
-                    "childUid" to childUid,
-                    "otherUserName" to senderName
+        val pendingIntent = try {
+            NavDeepLinkBuilder(this)
+                .setGraph(R.navigation.nav_graph)
+                .setDestination(R.id.chatFragment)
+                .setArguments(
+                    bundleOf(
+                        "parentUid" to parentUid,
+                        "childUid" to childUid,
+                        "otherUserName" to senderName
+                    )
                 )
-            )
-            .createPendingIntent()
+                .createPendingIntent()
+        } catch (e: Exception) {
+            android.util.Log.e("CHAT_NOTIFICATION", "NavDeepLinkBuilder failed: ${e.message}")
+            null
+        }
 
         val notification = NotificationCompat.Builder(this, CHAT_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_arrow_right)
             .setStyle(
-                NotificationCompat.MessagingStyle(
-                    androidx.core.app.Person.Builder().setName("You").build()
-                ).addMessage(
-                    text, System.currentTimeMillis(),
-                    androidx.core.app.Person.Builder().setName(senderName).build()
-                )
+                NotificationCompat.MessagingStyle(Person.Builder().setName("You").build())
+                    .addMessage(text, System.currentTimeMillis(), Person.Builder().setName(senderName).build())
             )
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
-            .setContentIntent(pendingIntent)
+            .apply { pendingIntent?.let { setContentIntent(it) } }
             .build()
 
-        val manager = getSystemService(NotificationManager::class.java)
-        manager.notify(chatId.hashCode(), notification)
+        postNotification(chatId.hashCode(), notification, "CHAT_NOTIFICATION")
     }
 
     private fun createChatChannelIfNeeded() {
@@ -156,6 +196,31 @@ class SosFcmService : FirebaseMessagingService() {
                 description = "New messages between parent and child"
             }
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+            android.util.Log.d("NOTIFICATION_DEBUG", "Chat channel ensured: $CHAT_CHANNEL_ID")
+        }
+    }
+
+    private fun postNotification(id: Int, notification: android.app.Notification, tag: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val hasPermission = ContextCompat.checkSelfPermission(
+                this, Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (!hasPermission) {
+                android.util.Log.e(
+                    tag,
+                    "postNotification ABORTED: POST_NOTIFICATIONS permission NOT granted."
+                )
+                return
+            }
+        }
+
+        try {
+            val manager = getSystemService(NotificationManager::class.java)
+            manager.notify(id, notification)
+            android.util.Log.d(tag, "Notification posted successfully | id=$id")
+        } catch (e: SecurityException) {
+            android.util.Log.e(tag, "notify() SecurityException: ${e.message}")
         }
     }
 }
