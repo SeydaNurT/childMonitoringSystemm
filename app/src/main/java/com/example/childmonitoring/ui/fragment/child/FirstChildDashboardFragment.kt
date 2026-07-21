@@ -9,6 +9,7 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.example.childmonitoring.R
 import com.example.childmonitoring.service.SafeZoneForegroundService
@@ -24,6 +25,10 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.ExistingPeriodicWorkPolicy
 import com.example.childmonitoring.service.MidnightRolloverWorker
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
+import com.example.childmonitoring.data.repository.PresenceRepository
+import com.example.childmonitoring.util.BatteryUtils
 
 class FirstChildDashboardFragment : Fragment() {
 
@@ -31,6 +36,7 @@ class FirstChildDashboardFragment : Fragment() {
     private val auth = FirebaseAuth.getInstance()
     private var safeZoneMonitor: SafeZoneMonitor? = null
 
+    private val presenceRepository = PresenceRepository()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -72,6 +78,19 @@ class FirstChildDashboardFragment : Fragment() {
             safeZoneMonitor = SafeZoneMonitor(uid).also { it.start() }
 
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val childUid = auth.currentUser?.uid ?: return
+        presenceRepository.goOnline(childUid)
+        val battery = BatteryUtils.getBatteryInfo(requireContext())
+        presenceRepository.updateBattery(childUid, battery.level, battery.isCharging)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        auth.currentUser?.uid?.let { presenceRepository.goOffline(it) }
     }
 
     private fun setupCards(root: View) {
@@ -119,7 +138,14 @@ class FirstChildDashboardFragment : Fragment() {
             getString(R.string.chat_desc)
 
         cardChat.setOnClickListener {
-            //
+            val childUid = auth.currentUser?.uid ?: return@setOnClickListener
+            lifecycleScope.launch {
+                val doc = db.collection("users").document(childUid).get().await()
+                val parentUid = doc.getString("parentUid") ?: return@launch
+                val action = FirstChildDashboardFragmentDirections
+                    .actionFirstChildDashboardFragmentToChatFragment(parentUid, childUid, "Parent")
+                findNavController().navigate(action)
+            }
         }
 
 

@@ -3,13 +3,10 @@ package com.example.childmonitoring.ui.fragment.parent
 import android.os.Bundle
 import android.util.Log
 import android.view.*
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.appcompat.widget.Toolbar
-import androidx.navigation.fragment.NavHostFragment.Companion.findNavController
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.example.childmonitoring.R
@@ -22,13 +19,21 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.example.childmonitoring.util.SosActiveAlertObserver
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.firebase.auth.FirebaseAuth
+import com.example.childmonitoring.data.repository.PresenceRepository
+import com.example.childmonitoring.util.BatteryUtils
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 class ParentDashboardFragment : BaseFragment() {
     private var _binding: FragmentParentDashboardBinding? = null
     private val binding get() = _binding!!
+
+    private val presenceRepository = PresenceRepository()
 
     private val viewModel: ParentDashboardViewModel by viewModels()
 
@@ -134,12 +139,30 @@ class ParentDashboardFragment : BaseFragment() {
             DashboardType.CALL_LOGS -> {
             }
             DashboardType.MESSAGES -> {
+                navigateToChat()
             }
 
             else -> {}
         }
 
     }
+
+    private fun navigateToChat() {
+        val parentUid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+
+        lifecycleScope.launch {
+            val childDoc = FirebaseFirestore.getInstance()
+                .collection("users").document(childUid).get().await()
+            val childName = childDoc.getString("name") ?: "Child"
+
+            val action = ParentDashboardFragmentDirections
+                .actionParentDashboardFragmentToChatFragment(parentUid, childUid, childName)
+            findNavController().navigate(action)
+        }
+    }
+
+
+
     private fun autoNavigateIfConnected() {
         /*when child loc came  */
         viewModel.childLocation.observe(viewLifecycleOwner) { location ->
@@ -147,6 +170,19 @@ class ParentDashboardFragment : BaseFragment() {
                 // enter dashboard navigation
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val parentUid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        presenceRepository.goOnline(parentUid)
+        val battery = BatteryUtils.getBatteryInfo(requireContext())
+        presenceRepository.updateBattery(parentUid, battery.level, battery.isCharging)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        FirebaseAuth.getInstance().currentUser?.uid?.let { presenceRepository.goOffline(it) }
     }
 
 
