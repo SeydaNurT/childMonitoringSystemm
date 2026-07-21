@@ -1,13 +1,13 @@
-package com.example.childmonitoring.data.entitity
+package com.example.childmonitoring.data.entity
 
-object AlertType {
+object SafeZoneAlertType {
     const val SAFE_ZONE_EXIT = "SAFE_ZONE_EXIT"
     const val SAFE_ZONE_ENTER = "SAFE_ZONE_ENTER"
 }
 
 data class SafeZoneAlert(
     val id: String = "",
-    val type: String = AlertType.SAFE_ZONE_EXIT,
+    val type: String = SafeZoneAlertType.SAFE_ZONE_EXIT,
     val childUid: String = "",
     val zoneId: String = "",
     val zoneName: String = "",

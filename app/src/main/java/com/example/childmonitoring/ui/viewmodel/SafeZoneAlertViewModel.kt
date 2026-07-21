@@ -3,7 +3,7 @@ package com.example.childmonitoring.ui.viewmodel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.example.childmonitoring.data.entitity.SafeZoneAlert
+import com.example.childmonitoring.data.entity.SafeZoneAlert
 import com.example.childmonitoring.data.repository.SafeZoneRepository
 import com.google.firebase.firestore.ListenerRegistration
 

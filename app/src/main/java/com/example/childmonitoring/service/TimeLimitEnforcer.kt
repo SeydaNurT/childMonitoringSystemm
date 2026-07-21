@@ -1,7 +1,7 @@
 package com.example.childmonitoring.service
 
-import com.example.childmonitoring.data.entitity.ScreenTimeLimit
-import com.example.childmonitoring.data.entitity.TimeRange
+import com.example.childmonitoring.data.entity.ScreenTimeLimit
+import com.example.childmonitoring.data.entity.TimeRange
 import com.example.childmonitoring.data.repository.ScreenTimeRepository
 import java.util.Calendar
 

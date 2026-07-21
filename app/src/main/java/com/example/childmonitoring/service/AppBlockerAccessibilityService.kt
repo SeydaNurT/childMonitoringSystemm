@@ -6,8 +6,8 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
-import com.example.childmonitoring.data.entitity.ScreenTimeLimit
-import com.example.childmonitoring.data.entitity.TimeRange
+import com.example.childmonitoring.data.entity.ScreenTimeLimit
+import com.example.childmonitoring.data.entity.TimeRange
 import com.example.childmonitoring.data.repository.ScreenTimeRepository
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.CoroutineScope

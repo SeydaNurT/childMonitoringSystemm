@@ -1,10 +1,10 @@
 package com.example.childmonitoring.data.repository
 
-import com.example.childmonitoring.data.entitity.DailyAppUsage
-import com.example.childmonitoring.data.entitity.DaySummary
-import com.example.childmonitoring.data.entitity.ScreenTimeLimit
-import com.example.childmonitoring.data.entitity.TimeRange
-import com.example.childmonitoring.data.entitity.WeeklyStats
+import com.example.childmonitoring.data.entity.DailyAppUsage
+import com.example.childmonitoring.data.entity.DaySummary
+import com.example.childmonitoring.data.entity.ScreenTimeLimit
+import com.example.childmonitoring.data.entity.TimeRange
+import com.example.childmonitoring.data.entity.WeeklyStats
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.tasks.await

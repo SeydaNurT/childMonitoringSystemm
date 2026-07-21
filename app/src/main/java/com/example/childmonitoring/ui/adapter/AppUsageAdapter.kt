@@ -3,7 +3,7 @@ package com.example.childmonitoring.ui.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.example.childmonitoring.data.entitity.AppUsageInfo
+import com.example.childmonitoring.data.entity.AppUsageInfo
 import com.example.childmonitoring.databinding.ItemAppUsageBinding
 
 class AppUsageAdapter(

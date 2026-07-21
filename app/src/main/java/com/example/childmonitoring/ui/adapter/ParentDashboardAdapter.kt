@@ -4,7 +4,7 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.example.childmonitoring.data.entitity.DashboardItem
+import com.example.childmonitoring.data.entity.DashboardItem
 import com.example.childmonitoring.databinding.CardViewBinding
 
 class ParentDashboardAdapter(

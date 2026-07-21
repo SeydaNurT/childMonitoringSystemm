@@ -1,4 +1,4 @@
-package com.example.childmonitoring.data.entitity
+package com.example.childmonitoring.data.entity
 import com.google.firebase.Timestamp
 
 object ZoneState {

@@ -3,12 +3,11 @@ package com.example.childmonitoring.service
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.pm.PackageManager
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.example.childmonitoring.data.entitity.DailyAppUsage
+import com.example.childmonitoring.data.entity.DailyAppUsage
 import com.example.childmonitoring.data.repository.ScreenTimeRepository
+import com.example.childmonitoring.util.AppFilterUtils
 import com.google.firebase.auth.FirebaseAuth
 import java.util.Calendar
 
@@ -19,7 +18,6 @@ class UsageSyncWorker(
 
     private val repository = ScreenTimeRepository()
 
-    @RequiresApi(Build.VERSION_CODES.Q)
     override suspend fun doWork(): Result {
         val childUid = FirebaseAuth.getInstance().currentUser?.uid ?: return Result.failure()
 
@@ -45,6 +43,7 @@ class UsageSyncWorker(
 
         usageStatsList
             .filter { it.totalTimeInForeground > 0 }
+            .filter { AppFilterUtils.isUserApp(applicationContext, it.packageName) } // ← eklenen tek satır
             .forEach { stats ->
                 val appName = try {
                     val appInfo = pm.getApplicationInfo(stats.packageName, 0)
@@ -57,7 +56,7 @@ class UsageSyncWorker(
                     packageName = stats.packageName,
                     appName = appName,
                     usageMinutes = stats.totalTimeInForeground / 60000,
-                    launchCount = stats.totalTimeVisible.let { 0L },
+                    launchCount = 0L,
                     firstUsed = stats.firstTimeStamp,
                     lastUsed = stats.lastTimeUsed
                 )

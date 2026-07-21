@@ -1,7 +1,7 @@
 package com.example.childmonitoring.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
-import com.example.childmonitoring.data.entitity.DailyAppUsage
+import com.example.childmonitoring.data.entity.DailyAppUsage
 import com.example.childmonitoring.data.repository.ScreenTimeRepository
 import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.flow.MutableStateFlow

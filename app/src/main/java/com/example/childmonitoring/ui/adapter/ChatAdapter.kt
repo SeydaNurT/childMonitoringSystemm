@@ -1,5 +1,5 @@
 /*
-package com.example.childmonitoring
+package com.example.childmonitoring.ui.adapter
 
 
 import android.os.Parcel

@@ -1,6 +1,6 @@
 package com.example.childmonitoring.data.repository
 
-import com.example.childmonitoring.data.entitity.ScreenTimeLimit
+import com.example.childmonitoring.data.entity.ScreenTimeLimit
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 

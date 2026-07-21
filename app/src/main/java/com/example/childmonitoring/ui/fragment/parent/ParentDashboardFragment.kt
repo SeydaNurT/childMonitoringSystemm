@@ -10,7 +10,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.example.childmonitoring.R
-import com.example.childmonitoring.data.entitity.*
+import com.example.childmonitoring.data.entity.*
 import com.example.childmonitoring.databinding.FragmentParentDashboardBinding
 import com.example.childmonitoring.ui.adapter.ParentDashboardAdapter
 import com.example.childmonitoring.ui.base.BaseFragment

@@ -13,7 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.childmonitoring.data.entitity.SafeZoneAlert
+import com.example.childmonitoring.data.entity.SafeZoneAlert
 import com.example.childmonitoring.databinding.FragmentSafeZoneAlertBinding
 import com.example.childmonitoring.ui.adapter.SafeZoneAlertAdapter
 import com.example.childmonitoring.ui.viewmodel.SafeZoneAlertViewModel

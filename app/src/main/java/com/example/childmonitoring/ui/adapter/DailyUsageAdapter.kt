@@ -5,7 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.example.childmonitoring.data.entitity.DailyAppUsage
+import com.example.childmonitoring.data.entity.DailyAppUsage
 import com.example.childmonitoring.databinding.ItemDailyUsageBinding
 
 class DailyUsageAdapter(

@@ -6,7 +6,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.childmonitoring.data.entitity.SafeZone
+import com.example.childmonitoring.data.entity.SafeZone
 import com.example.childmonitoring.data.repository.ChildLocation
 import com.example.childmonitoring.data.repository.SafeZoneRepository
 import com.google.firebase.firestore.ListenerRegistration

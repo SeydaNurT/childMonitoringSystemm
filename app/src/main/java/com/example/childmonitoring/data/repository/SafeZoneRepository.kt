@@ -1,7 +1,7 @@
 package com.example.childmonitoring.data.repository
 
-import com.example.childmonitoring.data.entitity.SafeZone
-import com.example.childmonitoring.data.entitity.SafeZoneAlert
+import com.example.childmonitoring.data.entity.SafeZone
+import com.example.childmonitoring.data.entity.SafeZoneAlert
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore

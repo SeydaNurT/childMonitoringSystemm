@@ -1,4 +1,4 @@
-package com.example.childmonitoring.data.entitity
+package com.example.childmonitoring.data.entity
 
 data class ScreenTimeLimit(
     val packageName: String = "",

@@ -5,8 +5,9 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.example.childmonitoring.data.entitity.AlertType
-import com.example.childmonitoring.data.entitity.SafeZoneAlert
+import com.example.childmonitoring.data.entity.AlertType
+import com.example.childmonitoring.data.entity.SafeZoneAlert
+import com.example.childmonitoring.data.entity.SafeZoneAlertType
 import com.example.childmonitoring.databinding.ItemSafeZoneAlertBinding
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -29,7 +30,7 @@ class SafeZoneAlertAdapter(
         val alert = getItem(position)
 
         val title = when (alert.type) {
-            AlertType.SAFE_ZONE_EXIT -> "Left ${alert.zoneName}"
+            SafeZoneAlertType.SAFE_ZONE_EXIT -> "Left ${alert.zoneName}"
             else -> alert.zoneName
         }
 

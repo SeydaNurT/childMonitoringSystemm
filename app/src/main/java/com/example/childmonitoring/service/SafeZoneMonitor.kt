@@ -1,10 +1,11 @@
 package com.example.childmonitoring.service
 
-import com.example.childmonitoring.data.entitity.AlertType
-import com.example.childmonitoring.data.entitity.SafeZone
-import com.example.childmonitoring.data.entitity.SafeZoneAlert
-import com.example.childmonitoring.data.entitity.ZoneState
-import com.example.childmonitoring.data.entitity.ZoneTransition
+import com.example.childmonitoring.data.entity.AlertType
+import com.example.childmonitoring.data.entity.SafeZone
+import com.example.childmonitoring.data.entity.SafeZoneAlert
+import com.example.childmonitoring.data.entity.SafeZoneAlertType
+import com.example.childmonitoring.data.entity.ZoneState
+import com.example.childmonitoring.data.entity.ZoneTransition
 import com.example.childmonitoring.data.repository.SafeZoneRepository
 import com.example.childmonitoring.ui.fragment.child.ChildLocationMonitor
 import com.example.childmonitoring.ui.fragment.child.ZoneEvaluation
@@ -105,7 +106,7 @@ class SafeZoneMonitor(
         cachedParentUid = parentUid
 
         val alert = SafeZoneAlert(
-            type = if (isExit) AlertType.SAFE_ZONE_EXIT else AlertType.SAFE_ZONE_ENTER,
+            type = if (isExit) SafeZoneAlertType.SAFE_ZONE_EXIT else SafeZoneAlertType.SAFE_ZONE_ENTER,
             childUid = childUid,
             zoneId = zone.id,
             zoneName = zone.zoneName,

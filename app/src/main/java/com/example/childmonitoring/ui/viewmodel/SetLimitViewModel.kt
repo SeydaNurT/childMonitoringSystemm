@@ -4,8 +4,8 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.childmonitoring.data.entitity.ScreenTimeLimit
-import com.example.childmonitoring.data.entitity.TimeRange
+import com.example.childmonitoring.data.entity.ScreenTimeLimit
+import com.example.childmonitoring.data.entity.TimeRange
 import com.example.childmonitoring.data.repository.ScreenTimeRepository
 import kotlinx.coroutines.launch
 

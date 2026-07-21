@@ -1,8 +1,8 @@
 package com.example.childmonitoring.ui.fragment.child
 
 import android.location.Location
-import com.example.childmonitoring.data.entitity.SafeZone
-import com.example.childmonitoring.data.entitity.ZoneState
+import com.example.childmonitoring.data.entity.SafeZone
+import com.example.childmonitoring.data.entity.ZoneState
 
 sealed class ZoneEvaluation {
     data class Baseline(val zone: SafeZone, val isInside: Boolean) : ZoneEvaluation()
