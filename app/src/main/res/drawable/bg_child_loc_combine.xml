@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/loc_child" />
+    <item android:drawable="@drawable/bg_sos_ring" />
+    <item android:drawable="@drawable/bg_sos_glow" />
+</layer-list>
