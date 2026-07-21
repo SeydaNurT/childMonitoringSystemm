@@ -28,8 +28,19 @@ import com.example.childmonitoring.util.BatteryUtils
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.lifecycleScope
+import com.example.childmonitoring.data.repository.FcmTokenRepository
+import kotlinx.coroutines.launch
 
 class ParentDashboardFragment : BaseFragment() {
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        android.util.Log.d("NOTIFICATION_DEBUG", "Parent POST_NOTIFICATIONS granted=$granted")
+    }
+
     private var _binding: FragmentParentDashboardBinding? = null
     private val binding get() = _binding!!
 
@@ -83,11 +94,34 @@ class ParentDashboardFragment : BaseFragment() {
             }
         }
         val parentUid = FirebaseAuth.getInstance().currentUser?.uid
+
         if (parentUid != null) {
             SosActiveAlertObserver.start(requireContext().applicationContext, parentUid)
         }
 
+        requestNotificationPermissionIfNeeded()
+        syncFcmToken()
     }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                requireContext(), Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (!granted) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    private fun syncFcmToken() {
+        val parentUid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            FcmTokenRepository().syncCurrentToken(parentUid)
+        }
+    }
+
 
     private fun setupRecycler(){
         val dashboardList = listOf(
