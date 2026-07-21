@@ -22,7 +22,9 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import com.example.childmonitoring.util.SosActiveAlertObserver
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.firebase.auth.FirebaseAuth
 
 class ParentDashboardFragment : BaseFragment() {
     private var _binding: FragmentParentDashboardBinding? = null
@@ -48,9 +50,7 @@ class ParentDashboardFragment : BaseFragment() {
         (requireActivity() as AppCompatActivity).setSupportActionBar(toolbar)
         val rv = binding.rvDashboard
         binding.rvDashboard.layoutManager = GridLayoutManager(requireContext(), 1)
-
         Log.d("CHILD_UID", childUid)
-
         setupExitMenu()
         setupRecycler()
         autoNavigateIfConnected()
@@ -76,6 +76,10 @@ class ParentDashboardFragment : BaseFragment() {
 
                 else -> false
             }
+        }
+        val parentUid = FirebaseAuth.getInstance().currentUser?.uid
+        if (parentUid != null) {
+            SosActiveAlertObserver.start(requireContext().applicationContext, parentUid)
         }
 
     }
