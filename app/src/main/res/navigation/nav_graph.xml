@@ -185,6 +185,9 @@
         <action
             android:id="@+id/actionScreenTimeTabFragmentToSetTimeLimitFragment"
             app:destination="@id/setTimeLimitFragment" />
+        <action
+            android:id="@+id/actionScreenTimeTabFragmentToDayDetailFragment"
+            app:destination="@id/dayDetailFragment" />
     </fragment>
 
     <fragment
@@ -203,6 +206,18 @@
         android:id="@+id/emergencySosFragment"
         android:name="com.example.childmonitoring.ui.fragment.child.EmergencySosFragment"
         android:label="EmergencySosFragment" />
+
+    <fragment
+        android:id="@+id/dayDetailFragment"
+        android:name="com.example.childmonitoring.ui.fragment.parent.DayDetailFragment"
+        android:label="DayDetailFragment">
+        <argument android:name="childUid" app:argType="string" />
+        <argument android:name="date" app:argType="string" />
+        <argument android:name="dayLabel" app:argType="string" />
+        <action
+            android:id="@+id/actionDayDetailFragmentToSetTimeLimitFragment"
+            app:destination="@id/setTimeLimitFragment" />
+    </fragment>
 
 
 
