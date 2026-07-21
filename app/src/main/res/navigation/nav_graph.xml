@@ -80,6 +80,9 @@
         <action
             android:id="@+id/actionParentDashboardFragmentTSafeZoneAlertFragment"
             app:destination="@id/safeZoneAlertFragment" />
+        <action
+            android:id="@+id/actionParentDashboardFragmentToChatFragment"
+            app:destination="@id/chatFragment" />
     </fragment>
 
     <fragment
@@ -106,6 +109,9 @@
         <action
             android:id="@+id/actionFirstChildDashboardFragmentToEmergencySosFragment"
             app:destination="@id/emergencySosFragment" />
+        <action
+            android:id="@+id/actionFirstChildDashboardFragmentToChatFragment"
+            app:destination="@id/chatFragment" />
     </fragment>
 
     <fragment
@@ -182,9 +188,22 @@
     </fragment>
 
     <fragment
+        android:id="@+id/chatFragment"
+        android:name="com.example.childmonitoring.ui.fragment.chat.ChatFragment"
+        android:label="ChatFragment">
+        <argument android:name="parentUid" app:argType="string" />
+        <argument android:name="childUid" app:argType="string" />
+        <argument android:name="otherUserName" app:argType="string" />
+        <action
+            android:id="@+id/actionChatFragmentToParentShowLocationFragment"
+            app:destination="@id/parentShowLocationFragment" />
+    </fragment>
+
+    <fragment
         android:id="@+id/emergencySosFragment"
         android:name="com.example.childmonitoring.ui.fragment.child.EmergencySosFragment"
         android:label="EmergencySosFragment" />
+
 
 
 
