@@ -29,8 +29,21 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import com.example.childmonitoring.data.repository.PresenceRepository
 import com.example.childmonitoring.util.BatteryUtils
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.lifecycleScope
+import com.example.childmonitoring.data.repository.FcmTokenRepository
+import kotlinx.coroutines.launch
 
 class FirstChildDashboardFragment : Fragment() {
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        android.util.Log.d("NOTIFICATION_DEBUG", "Child POST_NOTIFICATIONS granted=$granted")
+    }
 
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
@@ -66,7 +79,8 @@ class FirstChildDashboardFragment : Fragment() {
 
         setupCards(view)
         loadUserNameFromFirebase(view)
-
+        requestNotificationPermissionIfNeeded()
+        syncFcmToken()
         scheduleUsageSync()
         scheduleMidnightRollover()
         test()
@@ -79,6 +93,26 @@ class FirstChildDashboardFragment : Fragment() {
 
         }
     }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                requireContext(), Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (!granted) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    private fun syncFcmToken() {
+        val childUid = auth.currentUser?.uid ?: return
+        lifecycleScope.launch {
+            FcmTokenRepository().syncCurrentToken(childUid)
+        }
+    }
+
 
     override fun onResume() {
         super.onResume()
