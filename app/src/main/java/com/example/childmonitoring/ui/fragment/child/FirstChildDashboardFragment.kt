@@ -89,7 +89,7 @@ class FirstChildDashboardFragment : Fragment() {
         cardSos.findViewById<TextView>(R.id.tv_card_desc).text = getString(R.string.sos_desc)
 
         cardSos.setOnClickListener {
-            //
+            findNavController().navigate(R.id.actionFirstChildDashboardFragmentToEmergencySosFragment)
         }
 
         // Location Card
