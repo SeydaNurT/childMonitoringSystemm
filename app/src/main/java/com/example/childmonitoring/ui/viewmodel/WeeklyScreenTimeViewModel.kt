@@ -2,7 +2,7 @@ package com.example.childmonitoring.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.childmonitoring.data.entitity.WeeklyStats
+import com.example.childmonitoring.data.entity.WeeklyStats
 import com.example.childmonitoring.data.repository.ScreenTimeRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
