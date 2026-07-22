@@ -83,6 +83,9 @@
         <action
             android:id="@+id/actionParentDashboardFragmentToChatFragment"
             app:destination="@id/chatFragment" />
+        <action
+            android:id="@+id/actionParentDashboardFragmentToParentProfileFragment"
+            app:destination="@id/parentProfileFragment" />
     </fragment>
 
     <fragment
@@ -218,6 +221,11 @@
             android:id="@+id/actionDayDetailFragmentToSetTimeLimitFragment"
             app:destination="@id/setTimeLimitFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/parentProfileFragment"
+        android:name="com.example.childmonitoring.ui.fragment.profile.ParentProfileFragment"
+        android:label="ParentProfileFragment" />
 
 
 
