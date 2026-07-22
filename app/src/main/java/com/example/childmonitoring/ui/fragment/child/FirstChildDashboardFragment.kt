@@ -32,10 +32,13 @@ import com.example.childmonitoring.util.BatteryUtils
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import android.widget.ImageView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import com.example.childmonitoring.data.repository.FcmTokenRepository
 import kotlinx.coroutines.launch
+import com.example.childmonitoring.ui.fragment.profile.AvatarProvider
+import com.bumptech.glide.Glide
 
 class FirstChildDashboardFragment : Fragment() {
 
@@ -120,12 +123,39 @@ class FirstChildDashboardFragment : Fragment() {
         presenceRepository.goOnline(childUid)
         val battery = BatteryUtils.getBatteryInfo(requireContext())
         presenceRepository.updateBattery(childUid, battery.level, battery.isCharging)
+        loadAvatarImage(requireView())
     }
 
     override fun onPause() {
         super.onPause()
         auth.currentUser?.uid?.let { presenceRepository.goOffline(it) }
     }
+
+    private fun loadAvatarImage(root: View) {
+        val uid = auth.currentUser?.uid ?: return
+        val imgAvatar = root.findViewById<ImageView>(R.id.img_avatar)
+
+        db.collection("users").document(uid).get()
+            .addOnSuccessListener { doc ->
+                if (!isAdded) return@addOnSuccessListener
+
+                val photoUrl = doc.getString("photoUrl")
+                val avatarId = doc.getString("avatarId")
+
+                when {
+                    !photoUrl.isNullOrEmpty() -> {
+                        Glide.with(this).load(photoUrl).circleCrop().into(imgAvatar)
+                    }
+
+                    !avatarId.isNullOrEmpty() -> {
+                        imgAvatar.setImageResource(AvatarProvider.resourceIdFor(avatarId))
+                    }
+
+                    else -> {
+                        imgAvatar.setImageResource(R.drawable.avatar_girl_1)
+                    }
+                }
+            }}
 
     private fun setupCards(root: View) {
         val cardSos = root.findViewById<MaterialCardView>(R.id.card_sos)

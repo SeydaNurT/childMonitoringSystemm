@@ -89,6 +89,12 @@ class ParentDashboardFragment : BaseFragment() {
                     )
                     true
                 }
+                R.id.nav_profile -> {
+                    findNavController().navigate(
+                        R.id.actionParentDashboardFragmentToParentProfileFragment
+                    )
+                    true
+                }
 
                 else -> false
             }
