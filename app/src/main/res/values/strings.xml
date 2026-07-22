@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ChildMonitoringSystem</string>
+    <string name="app_name">ChildMonitoring</string>
     <string name="greeting_prefix">Hello</string>
     <string name="greeting_suffix">!</string>
     <string name="subtitle">It\'s great to be safe!</string>

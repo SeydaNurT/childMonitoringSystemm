@@ -1,5 +1,7 @@
 package com.example.childmonitoring.ui.fragment.profile
 
+import android.widget.ImageView
+import com.bumptech.glide.Glide
 import com.example.childmonitoring.R
 
 object AvatarProvider {
@@ -28,4 +30,19 @@ object AvatarProvider {
             else -> R.drawable.avatar_girl_1
         }
     }
+
+    fun loadInto(imageView: ImageView, photoUrl: String?, avatarId: String?) {
+        val request = when {
+            !photoUrl.isNullOrEmpty() -> Glide.with(imageView).load(photoUrl)
+            !avatarId.isNullOrEmpty() -> Glide.with(imageView).load(resourceIdFor(avatarId))
+            else -> Glide.with(imageView).load(R.drawable.avatar_girl_1)
+        }
+
+        request
+            .placeholder(R.drawable.avatar_girl_1)
+            .error(R.drawable.avatar_girl_1)
+            .circleCrop()
+            .into(imageView)
+    }
+
 }

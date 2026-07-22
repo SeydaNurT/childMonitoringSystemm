@@ -29,11 +29,12 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.childmonitoring.data.repository.FcmTokenRepository
 import kotlinx.coroutines.launch
 
-class ParentDashboardFragment : BaseFragment() {
+class ParentDashboardFragment : Fragment() {
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -61,13 +62,11 @@ class ParentDashboardFragment : BaseFragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        val toolbar = view.findViewById<Toolbar>(R.id.toolbar2)
-        toolbar.title = " "
-        (requireActivity() as AppCompatActivity).setSupportActionBar(toolbar)
+        loadParentHeaderInfo()
+
         val rv = binding.rvDashboard
         binding.rvDashboard.layoutManager = GridLayoutManager(requireContext(), 1)
         Log.d("CHILD_UID", childUid)
-        setupExitMenu()
         setupRecycler()
         autoNavigateIfConnected()
 
@@ -82,7 +81,6 @@ class ParentDashboardFragment : BaseFragment() {
         val bottomNav = view.findViewById<BottomNavigationView>(R.id.bottom_nav)
         bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
-
                 R.id.nav_bell -> {
                     findNavController().navigate(
                         R.id.actionParentDashboardFragmentTSafeZoneAlertFragment
@@ -95,10 +93,10 @@ class ParentDashboardFragment : BaseFragment() {
                     )
                     true
                 }
-
                 else -> false
             }
         }
+
         val parentUid = FirebaseAuth.getInstance().currentUser?.uid
 
         if (parentUid != null) {
@@ -107,6 +105,51 @@ class ParentDashboardFragment : BaseFragment() {
 
         requestNotificationPermissionIfNeeded()
         syncFcmToken()
+    }
+
+    private fun loadParentHeaderInfo() {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+
+        FirebaseFirestore.getInstance().collection("users").document(uid).get()
+            .addOnSuccessListener { doc ->
+                if (!isAdded) return@addOnSuccessListener
+
+                val name = doc.getString("name") ?: ""
+                val surname = doc.getString("surname") ?: ""
+                val fullName = "$name $surname".trim()
+
+                val formattedName = fullName
+                    .split(" ")
+                    .filter { it.isNotBlank() }
+                    .joinToString(" ") { word -> word.replaceFirstChar { it.uppercase() } }
+
+                binding.tvDashboardGreeting.text = "Hello ${formattedName.ifEmpty { "Parent" }}!"
+
+                val photoUrl = doc.getString("photoUrl")
+                val avatarId = doc.getString("avatarId")
+
+                when {
+                    !photoUrl.isNullOrEmpty() -> {
+                        com.bumptech.glide.Glide.with(this)
+                            .load(photoUrl)
+                            .circleCrop()
+                            .into(binding.imgDashboardAvatar)
+                    }
+                    !avatarId.isNullOrEmpty() -> {
+                        binding.imgDashboardAvatar.setImageResource(
+                            com.example.childmonitoring.ui.fragment.profile.AvatarProvider.resourceIdFor(avatarId)
+                        )
+                    }
+                    else -> {
+                        binding.imgDashboardAvatar.setImageResource(R.drawable.avatar_girl_1)
+                    }
+                }
+            }
+            .addOnFailureListener {
+                if (isAdded) {
+                    binding.tvDashboardGreeting.text = "Hello Parent!"
+                }
+            }
     }
 
     private fun requestNotificationPermissionIfNeeded() {
@@ -140,7 +183,7 @@ class ParentDashboardFragment : BaseFragment() {
         )
 
 
-         val adapter = ParentDashboardAdapter(dashboardList) { item ->
+        val adapter = ParentDashboardAdapter(dashboardList) { item ->
             handleDashboardClick(item)
         }
         binding.rvDashboard.layoutManager = GridLayoutManager(requireContext(), 1)
@@ -160,15 +203,15 @@ class ParentDashboardFragment : BaseFragment() {
 
     } */
 
-     private fun handleDashboardClick(item: DashboardItem) {
+    private fun handleDashboardClick(item: DashboardItem) {
         when (item.type) {
             DashboardType.LOCATION -> {
-                  val action = ParentDashboardFragmentDirections.actionParentDashboardFragmentToParentShowLocationFragment(childUid)
+                val action = ParentDashboardFragmentDirections.actionParentDashboardFragmentToParentShowLocationFragment(childUid)
                 findNavController().navigate(action)
             }
             DashboardType.SCREEN_TIME, DashboardType.APP_USAGE -> {
                 val action = ParentDashboardFragmentDirections
-                    .actionParentDashboardFragmentToScreenTimeTabFragment(childUid)  // eski action yerine
+                    .actionParentDashboardFragmentToScreenTimeTabFragment(childUid)
                 findNavController().navigate(action)
             }
             DashboardType.SAFE_ZONE -> {

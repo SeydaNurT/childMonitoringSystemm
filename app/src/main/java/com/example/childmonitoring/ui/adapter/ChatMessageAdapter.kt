@@ -10,6 +10,8 @@ import com.example.childmonitoring.databinding.ItemDateSeparatorBinding
 import com.example.childmonitoring.databinding.ItemMessageReceivedBinding
 import com.example.childmonitoring.databinding.ItemMessageSentBinding
 import com.example.childmonitoring.databinding.ItemMessageSystemBinding
+import com.example.childmonitoring.ui.fragment.profile.AvatarProvider
+import com.example.childmonitoring.ui.viewmodel.AvatarInfo
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -20,26 +22,33 @@ private sealed class Row {
     data class DateSeparatorRow(val label: String) : Row()
 }
 
-class ChatMessageAdapter(private val currentUid: String) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+class ChatMessageAdapter(
+    private val currentUid: String,
+    private val isChildTheme: Boolean
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     companion object {
         private const val TYPE_SENT = 0
         private const val TYPE_RECEIVED = 1
         private const val TYPE_SYSTEM = 2
         private const val TYPE_DATE = 3
+        private const val NEW_MESSAGE_FADE_MS = 180L
     }
 
     private var rows: List<Row> = emptyList()
     private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
     private val dateFormat = SimpleDateFormat("dd MMMM yyyy", Locale.getDefault())
 
-    fun submitMessages(messages: List<ChatMessage>) {
-        val newRows = mutableListOf<Row>()
-        var lastDateLabel: String? = null
+    private var currentUserAvatar: AvatarInfo? = null
+    private var otherUserAvatar: AvatarInfo? = null
 
-        val ascending = messages.sortedBy { it.timestamp?.time ?: 0L }
+    private var lastAnimatedMessageId: String? = null
+
+    fun submitMessages(messages: List<ChatMessage>) {
+        var lastDateLabel: String? = null
         val builtAscending = mutableListOf<Row>()
 
+        val ascending = messages.sortedBy { it.timestamp?.time ?: 0L }
         ascending.forEach { msg ->
             val label = dateLabelFor(msg.timestamp)
             if (label != lastDateLabel) {
@@ -50,6 +59,12 @@ class ChatMessageAdapter(private val currentUid: String) : RecyclerView.Adapter<
         }
 
         rows = builtAscending.reversed()
+        notifyDataSetChanged()
+    }
+
+    fun updateAvatars(current: AvatarInfo?, other: AvatarInfo?) {
+        currentUserAvatar = current
+        otherUserAvatar = other
         notifyDataSetChanged()
     }
 
@@ -99,48 +114,86 @@ class ChatMessageAdapter(private val currentUid: String) : RecyclerView.Adapter<
         when (val row = rows[position]) {
             is Row.DateSeparatorRow -> (holder as DateViewHolder).bind(row.label)
             is Row.MessageRow -> {
-                android.util.Log.d(
-                    "CHAT_DEBUG",
-                    "msg='${row.message.message}', sender=${row.message.senderUid}, currentUid=$currentUid, viewType=${holder.itemViewType}"
-                )
                 when (holder) {
-                    is SentViewHolder -> holder.bind(row.message)
-                    is ReceivedViewHolder -> holder.bind(row.message)
+                    is SentViewHolder -> holder.bind(row.message, currentUserAvatar)
+                    is ReceivedViewHolder -> holder.bind(row.message, otherUserAvatar)
                     is SystemViewHolder -> holder.bind(row.message)
                     else -> {}
                 }
+                maybeAnimateNewMessage(holder.itemView, position, row.message.messageId)
             }
+        }
+    }
+
+    private fun maybeAnimateNewMessage(itemView: android.view.View, position: Int, messageId: String) {
+        if (position == 0 && messageId != lastAnimatedMessageId) {
+            lastAnimatedMessageId = messageId
+            itemView.alpha = 0f
+            itemView.animate().alpha(1f).setDuration(NEW_MESSAGE_FADE_MS).start()
         }
     }
 
     override fun getItemCount(): Int = rows.size
 
     inner class SentViewHolder(val binding: ItemMessageSentBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(message: ChatMessage) {
+        fun bind(message: ChatMessage, avatar: AvatarInfo?) {
             binding.tvMessageText.text = message.message
             binding.tvMessageTime.text = timeFormat.format(message.timestamp ?: Date())
-            binding.tvMessageStatus.text = when (message.status) {
-                MessageStatus.READ -> "Read"
-                MessageStatus.DELIVERED -> "Delivered"
-                else -> "Sent"
-            }
+
+            AvatarProvider.loadInto(binding.imgAvatar, avatar?.photoUrl, avatar?.avatarId)
+
             val isEmergency = message.messageType == MessageType.EMERGENCY_QUICK ||
                     message.messageType == MessageType.SOS
-            binding.bubbleContainer.setCardBackgroundColor(
-                if (isEmergency) 0xFFE53935.toInt() else 0xFF2196F3.toInt()
-            )
+
+            val bubbleColor = when {
+                isEmergency -> 0xFFE53935.toInt()
+                isChildTheme -> 0xFF7B5FEA.toInt()
+                else -> 0xFF2F6FED.toInt()
+            }
+            binding.bubbleContainer.setCardBackgroundColor(bubbleColor)
+            bindStatusIcons(message.status)
+        }
+
+        private fun bindStatusIcons(status: String) {
+            val readColor = if (isChildTheme) 0xFF4CE0FF.toInt() else 0xFF9BE7FF.toInt()
+            when (status) {
+                MessageStatus.SENT -> {
+                    binding.imgCheckOne.visibility = android.view.View.VISIBLE
+                    binding.imgCheckTwo.visibility = android.view.View.GONE
+                    binding.imgCheckOne.setColorFilter(0xFFCFD8FF.toInt())
+                }
+                MessageStatus.DELIVERED -> {
+                    binding.imgCheckOne.visibility = android.view.View.VISIBLE
+                    binding.imgCheckTwo.visibility = android.view.View.VISIBLE
+                    binding.imgCheckOne.setColorFilter(0xFFCFD8FF.toInt())
+                    binding.imgCheckTwo.setColorFilter(0xFFCFD8FF.toInt())
+                }
+                MessageStatus.READ -> {
+                    binding.imgCheckOne.visibility = android.view.View.VISIBLE
+                    binding.imgCheckTwo.visibility = android.view.View.VISIBLE
+                    binding.imgCheckOne.setColorFilter(readColor)
+                    binding.imgCheckTwo.setColorFilter(readColor)
+                }
+            }
         }
     }
 
     inner class ReceivedViewHolder(val binding: ItemMessageReceivedBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(message: ChatMessage) {
+        fun bind(message: ChatMessage, avatar: AvatarInfo?) {
             binding.tvMessageText.text = message.message
             binding.tvMessageTime.text = timeFormat.format(message.timestamp ?: Date())
+
+            AvatarProvider.loadInto(binding.imgAvatar, avatar?.photoUrl, avatar?.avatarId)
+
             val isEmergency = message.messageType == MessageType.EMERGENCY_QUICK ||
                     message.messageType == MessageType.SOS
-            binding.bubbleContainer.setCardBackgroundColor(
-                if (isEmergency) 0xFFFFCDD2.toInt() else 0xFFF1F1F1.toInt()
-            )
+
+            val bubbleColor = when {
+                isEmergency -> 0xFFFFCDD2.toInt()
+                isChildTheme -> 0xFFFFFFFF.toInt()
+                else -> 0xFFF0F2F7.toInt()
+            }
+            binding.bubbleContainer.setCardBackgroundColor(bubbleColor)
         }
     }
 

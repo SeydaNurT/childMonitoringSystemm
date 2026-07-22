@@ -17,9 +17,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.Date
+import com.example.childmonitoring.data.repository.ProfileRepository
+
+data class AvatarInfo(val photoUrl: String?, val avatarId: String?)
 
 class ChatViewModel : ViewModel() {
 
+    private val profileRepository = ProfileRepository()
     private val chatRepository = ChatRepository()
     private val presenceRepository = PresenceRepository()
 
@@ -39,6 +43,16 @@ class ChatViewModel : ViewModel() {
     private var oldestLoadedTimestamp: Date? = null
     private val olderMessagesBuffer = mutableListOf<ChatMessage>()
     private var latestFromListener: List<ChatMessage> = emptyList()
+
+    private val _currentUserAvatar = MutableStateFlow<AvatarInfo?>(null)
+    val currentUserAvatar: StateFlow<AvatarInfo?> = _currentUserAvatar.asStateFlow()
+
+    private val _otherUserAvatar = MutableStateFlow<AvatarInfo?>(null)
+    val otherUserAvatar: StateFlow<AvatarInfo?> = _otherUserAvatar.asStateFlow()
+
+    private val _otherUserDisplayName = MutableStateFlow("")
+    val otherUserDisplayName: StateFlow<String> = _otherUserDisplayName.asStateFlow()
+
 
     private val _messages = MutableStateFlow<List<ChatMessage>>(emptyList())
     val messages: StateFlow<List<ChatMessage>> = _messages.asStateFlow()
@@ -79,6 +93,27 @@ class ChatViewModel : ViewModel() {
                 "ensureChatExists finished (may have failed internally, see CHAT_RULES logs), proceeding to startListening | chatId=$chatId"
             )
             startListening()
+        }
+        viewModelScope.launch {
+            loadParticipantAvatars()
+        }
+    }
+
+    private suspend fun loadParticipantAvatars() {
+        val current = profileRepository.getProfile(currentUid)
+        val other = profileRepository.getProfile(otherUid)
+
+        _currentUserAvatar.value = AvatarInfo(current?.photoUrl, current?.avatarId)
+        _otherUserAvatar.value = AvatarInfo(other?.photoUrl, other?.avatarId)
+
+        other?.let {
+            val fullName = "${it.name} ${it.surname}".trim()
+            val formattedName = fullName
+                .split(" ")
+                .filter { word -> word.isNotBlank() }
+                .joinToString(" ") { word -> word.replaceFirstChar { char -> char.uppercase() } }
+
+            _otherUserDisplayName.value = formattedName.ifEmpty { "User" }
         }
     }
 

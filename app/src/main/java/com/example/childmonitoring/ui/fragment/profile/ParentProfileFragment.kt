@@ -9,6 +9,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
@@ -20,6 +22,7 @@ import com.bumptech.glide.Glide
 import com.example.childmonitoring.R
 import com.example.childmonitoring.data.repository.UserProfile
 import com.example.childmonitoring.databinding.FragmentParentProfileBinding
+import com.example.childmonitoring.ui.base.BaseFragment
 import com.example.childmonitoring.ui.viewmodel.AvatarUpdateResult
 import com.example.childmonitoring.ui.viewmodel.ProfileViewModel
 import com.google.firebase.auth.FirebaseAuth
@@ -29,13 +32,12 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class ParentProfileFragment : Fragment() {
+class ParentProfileFragment : BaseFragment() {
 
     private var _binding: FragmentParentProfileBinding? = null
     private val binding get() = _binding!!
 
     private val viewModel: ProfileViewModel by viewModels()
-    private val auth = FirebaseAuth.getInstance()
 
     private var pendingCameraUri: Uri? = null
 
@@ -65,12 +67,17 @@ class ParentProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        val toolbar = view.findViewById<Toolbar>(R.id.toolbar2)
+        toolbar.title = " "
+        (requireActivity() as AppCompatActivity).setSupportActionBar(toolbar)
+
         val uid = auth.currentUser?.uid ?: return
 
         binding.btnChangeAvatar.setOnClickListener { openAvatarPicker(uid) }
 
         observeState()
         viewModel.loadProfile(uid)
+        setupExitMenu()
     }
 
     private fun observeState() {

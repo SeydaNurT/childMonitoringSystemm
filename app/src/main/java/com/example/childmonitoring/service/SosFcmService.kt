@@ -175,7 +175,7 @@ class SosFcmService : FirebaseMessagingService() {
         }
 
         val notification = NotificationCompat.Builder(this, CHAT_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_arrow_right)
+            .setSmallIcon(R.mipmap.ic_launcher)
             .setStyle(
                 NotificationCompat.MessagingStyle(Person.Builder().setName("You").build())
                     .addMessage(text, System.currentTimeMillis(), Person.Builder().setName(senderName).build())

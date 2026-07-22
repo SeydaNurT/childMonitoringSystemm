@@ -1,7 +1,6 @@
 package com.example.childmonitoring.ui.fragment.chat
 
-import android.content.Intent
-import android.net.Uri
+import android.animation.ObjectAnimator
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -16,14 +15,16 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.childmonitoring.R
 import com.example.childmonitoring.data.entity.MessageType
 import com.example.childmonitoring.databinding.FragmentChatBinding
 import com.example.childmonitoring.ui.adapter.ChatMessageAdapter
+import com.example.childmonitoring.ui.fragment.profile.AvatarProvider
+import com.example.childmonitoring.ui.viewmodel.ChatViewModel
 import com.google.android.material.chip.Chip
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.database.FirebaseDatabase
-import com.example.childmonitoring.ui.viewmodel.ChatViewModel
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -38,6 +39,9 @@ class ChatFragment : Fragment() {
     private val args: ChatFragmentArgs by navArgs()
     private val viewModel: ChatViewModel by viewModels()
     private val auth = FirebaseAuth.getInstance()
+
+    private lateinit var adapter: ChatMessageAdapter
+    private var dotAnimators: List<ObjectAnimator> = emptyList()
 
     private val quickMessages = listOf(
         "I need help.",
@@ -58,7 +62,7 @@ class ChatFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         (requireActivity() as AppCompatActivity).setSupportActionBar(binding.toolbarChat)
-        binding.toolbarChat.title = args.otherUserName
+        binding.toolbarChat.title = ""
 
         val currentUid = auth.currentUser?.uid ?: return
         val isCurrentUserChild = currentUid == args.childUid
@@ -72,7 +76,6 @@ class ChatFragment : Fragment() {
             binding.chipGroupEmergency.visibility = View.GONE
         }
 
-        setupQuickEmergencyChips()
         setupInput()
         setupHeaderActions()
         observeState(currentUid)
@@ -80,11 +83,10 @@ class ChatFragment : Fragment() {
         viewModel.initialize(args.parentUid, args.childUid, currentUid, args.otherUserName)
     }
 
-    private lateinit var adapter: ChatMessageAdapter
-
     private fun setupMessageList() {
         val currentUid = auth.currentUser?.uid ?: return
-        adapter = ChatMessageAdapter(currentUid)
+        val isChildTheme = currentUid == args.childUid
+        adapter = ChatMessageAdapter(currentUid, isChildTheme)
 
         val layoutManager = LinearLayoutManager(requireContext()).apply {
             reverseLayout = true
@@ -96,20 +98,36 @@ class ChatFragment : Fragment() {
         binding.rvMessages.addOnScrollListener(object : androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: androidx.recyclerview.widget.RecyclerView, dx: Int, dy: Int) {
                 val lm = recyclerView.layoutManager as LinearLayoutManager
-                val lastVisible = lm.findLastVisibleItemPosition()
-                val totalCount = adapter.itemCount
-                if (lastVisible >= totalCount - 3) {
+                if (lm.findLastVisibleItemPosition() >= adapter.itemCount - 3) {
                     viewModel.loadOlderMessages()
                 }
             }
         })
+
+        applyChatBackground(isChildTheme)
+    }
+
+    private fun applyChatBackground(isChildTheme: Boolean) {
+        if (isChildTheme) {
+            binding.root.setBackgroundResource(R.drawable.bg_gradient_child_dashboard)
+            binding.toolbarChat.setBackgroundColor(
+                androidx.core.content.ContextCompat.getColor(requireContext(), R.color.chat_child_sent_bubble)
+            )
+        } else {
+            binding.root.setBackgroundColor(
+                androidx.core.content.ContextCompat.getColor(requireContext(), R.color.chat_parent_background)
+            )
+            binding.toolbarChat.setBackgroundColor(
+                androidx.core.content.ContextCompat.getColor(requireContext(), R.color.buttonOther)
+            )
+        }
     }
 
     private fun setupQuickEmergencyChips() {
         quickMessages.forEach { text ->
             val chip = Chip(requireContext()).apply {
                 this.text = text
-                setChipBackgroundColorResource(com.example.childmonitoring.R.color.sos_end)
+                setChipBackgroundColorResource(R.color.sos_end)
                 setTextColor(android.graphics.Color.WHITE)
                 setOnClickListener {
                     viewModel.sendMessage(text, MessageType.EMERGENCY_QUICK)
@@ -184,34 +202,38 @@ class ChatFragment : Fragment() {
         findNavController().navigate(action)
     }
 
-   /* private fun openLastKnownLocationOnMap() {
-        val childUidToQuery = if (auth.currentUser?.uid == args.parentUid) args.childUid else args.childUid
-        FirebaseDatabase.getInstance().getReference("children")
-            .child(childUidToQuery).child("location")
-            .get()
-            .addOnSuccessListener { snapshot ->
-                val lat = snapshot.child("lat").getValue(Double::class.java)
-                val lng = snapshot.child("lng").getValue(Double::class.java)
-                if (lat != null && lng != null) {
-                    val uri = Uri.parse("geo:$lat,$lng?q=$lat,$lng(${args.otherUserName})")
-                    val intent = Intent(Intent.ACTION_VIEW, uri)
-                    if (intent.resolveActivity(requireContext().packageManager) != null) {
-                        startActivity(intent)
-                    }
-                }
-            }
-    }  */
-
     private fun observeState(currentUid: String) {
+
         val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+
+                launch {
+                    viewModel.otherPresence.collect { presence ->
+                        val onlineText = when {
+                            presence.online -> "Online"
+                            presence.lastSeen > 0 -> "Last seen ${timeFormat.format(Date(presence.lastSeen))}"
+                            else -> "Offline"
+                        }
+                        val batteryText = if (presence.batteryLevel >= 0) {
+                            "Battery ${presence.batteryLevel}%${if (presence.batteryCharging) " ⚡" else ""}"
+                        } else {
+                            ""
+                        }
+                        binding.tvOnlineStatus.text = if (batteryText.isNotEmpty()) {
+                            "$onlineText · $batteryText"
+                        } else {
+                            onlineText
+                        }
+                    }
+                }
                 launch {
                     viewModel.messages.collect { messages ->
                         adapter.submitMessages(messages)
                     }
                 }
+
                 launch {
                     viewModel.searchResults.collect { results ->
                         if (results != null) {
@@ -221,34 +243,59 @@ class ChatFragment : Fragment() {
                         }
                     }
                 }
-                launch {
-                    viewModel.otherPresence.collect { presence ->
-                        binding.tvBattery.text = if (presence.batteryLevel >= 0) {
-                            "Battery ${presence.batteryLevel}%${if (presence.batteryCharging) " ⚡" else ""}"
-                        } else {
-                            "Battery unknown"
-                        }
 
-                        binding.tvOnlineStatus.text = when {
-                            presence.online -> "Online"
-                            presence.lastSeen > 0 -> "Last seen ${timeFormat.format(Date(presence.lastSeen))}"
-                            else -> "Offline"
+                launch {
+                    viewModel.otherUserDisplayName.collect { name ->
+                        if (name.isNotEmpty()) binding.tvToolbarName.text = name
+                    }
+                }
+
+                launch {
+                    viewModel.otherUserAvatar.collect { avatar ->
+                        avatar?.let {
+                            AvatarProvider.loadInto(binding.imgToolbarAvatar, it.photoUrl, it.avatarId)
                         }
                     }
                 }
+
+                launch {
+                    combine(viewModel.currentUserAvatar, viewModel.otherUserAvatar) { current, other ->
+                        current to other
+                    }.collect { (current, other) ->
+                        if (current != null || other != null) {
+                            adapter.updateAvatars(current, other)
+                        }
+                    }
+                }
+
                 launch {
                     viewModel.otherTyping.collect { isTyping ->
-                        binding.tvTypingIndicator.visibility = if (isTyping) View.VISIBLE else View.GONE
-                        binding.tvTypingIndicator.text = "${args.otherUserName} is typing..."
-                    }
-                }
-                launch {
-                    viewModel.isLoadingOlder.collect { isLoading ->
-                        binding.progressLoadingOlder.visibility = if (isLoading) View.VISIBLE else View.GONE
+                        binding.typingIndicatorContainer.visibility = if (isTyping) View.VISIBLE else View.GONE
+                        if (isTyping) startTypingDotsAnimation() else stopTypingDotsAnimation()
                     }
                 }
             }
         }
+    }
+
+    private fun startTypingDotsAnimation() {
+        if (dotAnimators.isNotEmpty()) return
+
+        val dots = listOf(binding.dotOne, binding.dotTwo, binding.dotThree)
+        dotAnimators = dots.mapIndexed { index, dot ->
+            ObjectAnimator.ofFloat(dot, View.TRANSLATION_Y, 0f, -6f, 0f).apply {
+                duration = 600
+                startDelay = index * 150L
+                repeatCount = ObjectAnimator.INFINITE
+                start()
+            }
+        }
+    }
+
+    private fun stopTypingDotsAnimation() {
+        dotAnimators.forEach { it.cancel() }
+        dotAnimators = emptyList()
+        listOf(binding.dotOne, binding.dotTwo, binding.dotThree).forEach { it.translationY = 0f }
     }
 
     override fun onResume() {
@@ -263,6 +310,7 @@ class ChatFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        stopTypingDotsAnimation()
         _binding = null
     }
 }
