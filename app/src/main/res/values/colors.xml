@@ -4,7 +4,7 @@
     <color name="white">#FFFFFFFF</color>
     <color name="backGround">#8ADCE7</color>
     <color name="buttonOne">#2196F3</color>
-    <color name="buttonOther">#3F51B5</color>
+    <color name="buttonOther">#3B5BFF</color>
     <color name="backgroundTop">#EAF7FF</color>
     <color name="backgroundBottom">#F6E9FF</color>
 
@@ -36,4 +36,22 @@
 
     <color name="nav_icon">#6C6A9E</color>
     <color name="nav_icon_active">#4B3FE0</color>
+
+    <color name="chat_parent_sent_bubble"><![CDATA[@drawable/bg_message_gradient]]></color>
+    <color name="chat_parent_received_bubble">#F0F2F7</color>
+    <color name="chat_parent_background">#8ADCE7</color>
+
+    <color name="chat_child_sent_bubble">#7B5FEA</color>
+    <color name="chat_child_received_bubble">#FFFFFF</color>
+    <color name="chat_child_background">#EFE9FE</color>
+
+    <color name="card_sos_bg">#FBE4EC</color>
+    <color name="card_sos_shadow">#F48FB1</color>
+
+    <color name="card_location_bg">#EDE7FB</color>
+    <color name="card_location_shadow">#B39DDB</color>
+
+    <color name="card_chat_bg">#E6E9FB</color>
+    <color name="card_chat_shadow">#9FA8DA</color>
+
 </resources>

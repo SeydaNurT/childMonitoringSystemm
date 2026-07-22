@@ -4,28 +4,35 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:gravity="start"
-    android:paddingVertical="3dp">
+    android:orientation="horizontal"
+    android:gravity="bottom|start"
+    android:paddingVertical="4dp">
+
+    <ImageView
+        android:id="@+id/imgAvatar"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginEnd="8dp"
+        tools:src="@drawable/avatar_girl_1" />
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/bubbleContainer"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="start"
         app:cardCornerRadius="18dp"
-        app:cardElevation="0dp"
-        app:cardBackgroundColor="#F1F1F1"
+        app:cardElevation="2dp"
+        app:strokeWidth="0dp"
+        app:cardBackgroundColor="#F3F4F8"
         app:contentPaddingLeft="14dp"
         app:contentPaddingRight="14dp"
         app:contentPaddingTop="10dp"
-        app:contentPaddingBottom="10dp">
+        app:contentPaddingBottom="8dp">
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:maxWidth="260dp">
+            android:maxWidth="250dp">
 
             <TextView
                 android:id="@+id/tvMessageText"
@@ -33,6 +40,7 @@
                 android:layout_height="wrap_content"
                 android:textColor="@color/text_title"
                 android:textSize="15sp"
+                android:lineSpacingExtra="2dp"
                 tools:text="Okay, see you soon!" />
 
             <TextView
