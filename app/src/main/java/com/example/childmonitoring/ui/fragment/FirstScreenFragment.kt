@@ -1,12 +1,15 @@
 package com.example.childmonitoring.ui.fragment
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.navigation.Navigation
+import com.example.childmonitoring.R
 import com.example.childmonitoring.databinding.FragmentFirstScreenBinding
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
@@ -53,8 +56,45 @@ class FirstScreenFragment : Fragment() {
 
         binding.signInButton.setOnClickListener { signIn() }
 
-
+        binding.tvForgotPassword.setOnClickListener {
+            showForgotPasswordDialog()
+        }
     }
+
+    private fun showForgotPasswordDialog() {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_forgot_password, null)
+        val etResetEmail = dialogView.findViewById<EditText>(R.id.etResetEmail)
+        etResetEmail.setText(userEmail)
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Reset Email")
+            .setView(dialogView)
+            .setPositiveButton("Send") { _, _ ->
+                val email = etResetEmail.text.toString().trim()
+                if (email.isEmpty()) {
+                    Toast.makeText(context, "Please Enter Your Email Address", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                sendPasswordReset(email)
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun sendPasswordReset(email: String) {
+        auth.sendPasswordResetEmail(email)
+            .addOnSuccessListener {
+                Toast.makeText(
+                    context,
+                    "Please check your e-mail.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(context, e.localizedMessage ?: "E-mail doesn't send", Toast.LENGTH_LONG).show()
+            }
+    }
+
     fun signIn(){
         if(userPassword.isEmpty() || userEmail.isEmpty() || userPassword.length<8){
             if (userPassword.length<8){
