@@ -175,7 +175,7 @@ class ParentDashboardFragment : Fragment() {
     private fun setupRecycler(){
         val dashboardList = listOf(
             DashboardItem("Location", "See where your child is right now", R.drawable.location2, DashboardType.LOCATION),
-            DashboardItem("Call Logs", "Review recent calls", R.drawable.calllogs2, DashboardType.CALL_LOGS),
+            //DashboardItem("Call Logs", "Review recent calls", R.drawable.calllogs2, DashboardType.CALL_LOGS),
             DashboardItem("Chat", "Talk to your child", R.drawable.chat, DashboardType.MESSAGES),
             DashboardItem("Screen Time", "Track daily usage", R.drawable.screentime2, DashboardType.SCREEN_TIME),
             DashboardItem("Safe Zones", "Manage safe areas and alerts", R.drawable.safe_zone, DashboardType.SAFE_ZONE)

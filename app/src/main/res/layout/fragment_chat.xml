@@ -129,7 +129,7 @@
             android:layout_height="36dp"
             android:layout_marginStart="8dp"
             android:background="@android:color/transparent"
-            android:src="@drawable/ic_arrow_right"
+            android:src="@drawable/ic_date"
             android:contentDescription="Search by date" />
 
     </LinearLayout>
