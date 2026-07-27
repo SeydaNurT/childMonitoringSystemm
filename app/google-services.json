@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "1011109989489",
-    "project_id": "childmonitoring-8d19d",
-    "storage_bucket": "childmonitoring-8d19d.firebasestorage.app"
+    "project_number": "",
+    "project_id": "",
+    "storage_bucket": ""
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1011109989489:android:ac97dd43d7515bfcdc5fd0",
+        "mobilesdk_app_id": "",
         "android_client_info": {
           "package_name": "com.example.childmonitoring"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBa6Xe4NFGgoyxDoSXK1W2Us1GYnHZB3is"
+          "current_key": ""
         }
       ],
       "services": {
