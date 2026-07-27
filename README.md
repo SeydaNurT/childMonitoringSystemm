@@ -23,9 +23,6 @@ Android ve Firebase üzerine kurulu, ebeveynlerin çocuklarının fiziksel ve di
 - [Mimari](#mimari)
 - [Teknolojiler](#teknolojiler)
 - [Veritabanı Yapısı](#veritabanı-yapısı)
-- [Kurulum](#kurulum)
-- [İzinler](#izinler)
-- [Cloud Functions](#cloud-functions)
 - [Güvenlik Kuralları](#güvenlik-kuralları)
 - [Bilinen Sınırlamalar](#bilinen-sınırlamalar)
 
